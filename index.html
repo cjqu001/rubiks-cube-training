@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f6f8">
+<meta name="description" content="A personal 3×3 CFOP notebook. See what you know from memory and what to practice next.">
+<title>My CFOP Notebook</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 9 16 2 30 9V23L16 30 2 23Z' fill='%2322304f'/%3E%3Cpath d='M2 9 16 2 30 9 16 16Z' fill='%23dfe4ec'/%3E%3C/svg%3E">
+<style>
+/* Page colors are deliberately ink and gray. Sticker colors belong to the diagrams. */
+:root{--ink:#18212f;--sub:#4d5868;--accent:#22304f;--accent2:#34456b;--tint:#eaeef4;--bg:#f5f6f8;--line:#d7dce5;
+ --r0:#c0c8d4;--r1:#8996ac;--r2:#55637d;--r3:#1d2a44;
+ color-scheme:light;font:16px/1.5 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg)}
+*{box-sizing:border-box}
+body,h1,h2,h3,p{margin:0}
+body{min-width:300px;overflow-wrap:break-word}
+[hidden]{display:none!important}
+h1,h2,h3{line-height:1.22;letter-spacing:-.02em;text-wrap:balance}
+h1{font-size:34px}h2{font-size:21px}h3{font-size:18px}
+p{color:var(--sub)}
+small{font-size:13px;color:var(--sub);font-weight:400}
+button,select,textarea,input{font:inherit;color:inherit}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;background:none;padding:0;cursor:pointer;font-weight:600;font-size:15px}
+button:disabled{opacity:.4;cursor:default}
+svg{display:block;flex-shrink:0}
+a{color:var(--accent);text-underline-offset:3px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;gap:8px}
+summary::before{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .15s;flex-shrink:0}
+details[open]>summary::before{transform:rotate(45deg)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+[tabindex="-1"]:focus{outline:0}
+
+header,main,footer,#storage,.subnav{max-width:1040px;margin:auto;padding-inline:24px}
+header{display:flex;align-items:center;gap:8px;padding-block:12px 4px}
+.brand{font-size:20px;font-weight:700;letter-spacing:-.03em;gap:10px;margin-right:auto;min-height:44px;white-space:nowrap}
+.logo{width:30px}
+.cube{width:100%;height:auto;overflow:visible}
+.subnav{display:flex;gap:22px;border-bottom:1px solid var(--line)}
+.subnav a{min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600;color:var(--sub);text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap}
+.subnav a:hover{color:var(--ink)}
+.subnav a[aria-current]{color:var(--ink);border-color:var(--accent)}
+main{padding-block:22px 40px;min-height:70vh}
+footer{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center;justify-content:space-between;padding-block:16px 32px;font-size:14px;color:var(--sub);border-top:1px solid var(--line)}
+.savestate{display:flex;gap:7px;align-items:center}
+#storage:not(:empty){margin-top:12px;padding-block:12px;border-left:5px solid var(--ink);background:#fff;font-weight:600;font-size:15px}
+
+.primary,.outline,.quiet{border-radius:10px;padding:0 16px;min-height:44px}
+.primary{background:var(--accent);color:#fff}.primary:hover{background:var(--accent2)}
+.outline{background:#fff;border:1px solid #aab4c4}.outline:hover,.quiet:hover,.text:hover{background:var(--tint)}
+.text{min-height:44px;color:var(--accent);text-decoration:underline;text-underline-offset:3px;padding:0 6px;margin-left:-6px;border-radius:6px;text-align:left}
+.ext{display:inline-flex;align-items:center;gap:5px;min-height:44px;font-weight:600;font-size:15px}
+.mini{width:44px;height:44px;border-radius:9px;flex-shrink:0}.mini:hover{background:var(--tint)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:20px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.eyebrow{font-size:14px;font-weight:700;color:var(--sub)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px}
+
+/* Next drill */
+.next{display:grid;grid-template-columns:1fr 230px;gap:36px;align-items:center;padding:36px 40px}
+.next h1{margin:10px 0 12px}
+.next .why{font-size:16px}
+.next .primary{min-height:60px;padding:0 44px;font-size:20px;border-radius:13px}
+
+.overall{display:flex;align-items:center;gap:16px;margin:22px 0 4px}
+.overall b{white-space:nowrap;font-size:18px}
+.track{display:block;flex:1;height:8px;border-radius:4px;background:#d9dfe8;overflow:hidden}
+.track i{display:block;height:100%;background:var(--r3);border-radius:4px}
+.legend{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 20px;margin:12px 0 18px;padding:0;list-style:none;font-size:14px;color:var(--sub)}
+.legend b{color:var(--ink);display:block}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex-shrink:0;background:var(--r0);margin-right:6px}
+.dot.r1{background:var(--r1)}.dot.r2{background:var(--r2)}.dot.r3{background:var(--r3)}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;align-items:end}
+.filters label{font-size:13px;font-weight:600;color:var(--sub);display:grid;gap:3px;min-width:0}
+.filters select{min-height:44px;border:1px solid #aab4c4;border-radius:9px;background:#fff;padding:0 8px;font-size:15px;color:var(--ink);width:100%;text-overflow:ellipsis}
+
+/* Four stages */
+.stage{margin-bottom:12px;overflow:clip}
+.stage>h2{font-size:inherit;letter-spacing:0}
+.stageBtn{width:100%;padding:12px 20px;gap:14px;text-align:left;min-height:68px;justify-content:flex-start}
+.stageBtn:hover{background:#fafbfc}
+.stageBtn:focus-visible,.nameBtn:focus-visible{outline-offset:-3px}
+.stageName{font-size:18px;font-weight:700;flex:0 1 270px;letter-spacing:-.01em}
+.stageCount{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:15px}
+.smcube{width:30px;flex-shrink:0}
+.chev{transition:transform .15s}[aria-expanded=true]>.chev{transform:rotate(90deg)}
+.stageIntro{padding:2px 20px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px 20px;flex-wrap:wrap}
+.skill{border-top:1px solid var(--line)}
+.skillRow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:4px 14px;padding:8px 16px 8px 8px}
+.nameBtn{justify-content:flex-start;text-align:left;gap:12px;min-height:48px;padding:0 8px 0 12px;font-size:16px;line-height:1.3;min-width:0}
+.nameBtn small{display:block}
+.thumb{width:32px;flex-shrink:0}
+.rate{display:grid;grid-template-columns:54px 86px 82px 102px;border:1px solid #aab4c4;border-radius:10px;overflow:clip;background:#fff}
+.rate button{min-height:44px;font-size:13px;font-weight:500;border-left:1px solid #d0d7e1;color:var(--sub);line-height:1.15;padding:0 3px}
+.rate button:first-child{border:0}
+.rate button:hover{background:var(--tint)}
+.rate button:focus-visible{outline-offset:-4px;border-radius:9px}
+.rate [aria-pressed=true]{background:var(--tint);color:var(--ink);font-weight:700;box-shadow:inset 0 -4px var(--r1)}
+.rate [aria-pressed=true].l2{box-shadow:inset 0 -4px var(--r2)}
+.rate [aria-pressed=true].l3{background:var(--r3);color:#fff;box-shadow:none}
+.rate [aria-pressed=true].l3:focus-visible{outline-color:#fff}
+.tryRow{min-height:44px;padding:0 15px}
+.bonus{border-top:1px solid var(--line);background:#fafbfc}
+.bonusBtn{width:100%;justify-content:flex-start;padding:12px 20px;min-height:52px;text-align:left}
+.bonusBtn small{margin-left:auto;white-space:nowrap}
+.warn{padding:0 20px 14px;font-size:15px}
+.empty{padding:20px}
+
+.detail{padding:6px 20px 20px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tabs button{min-height:44px;border-radius:9px;padding:0 14px;background:#fff;border:1px solid #aab4c4}
+.tabs [aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.lesson{display:grid;grid-template-columns:170px minmax(0,1fr);gap:28px;margin:14px 0;align-items:start}
+.figure{width:100%;max-width:170px}
+.key{font-size:12px;line-height:1.4;margin-top:8px;text-align:center}
+.holding{color:var(--ink)}
+.cap{font-size:14px;font-weight:700;margin:14px 0 5px}
+.moves{display:flex;flex-wrap:wrap;gap:6px}
+.moves span{font:600 20px/1.35 Consolas,ui-monospace,Menlo,monospace;background:var(--tint);padding:3px 9px;border-radius:6px}
+.lessonText>p,.answer>p{margin-top:10px}
+.facts{font-size:14px;color:var(--sub);margin:6px 0 12px}
+.note{display:block;font-weight:600;font-size:15px}
+textarea{display:block;width:100%;min-height:76px;margin-top:5px;border:1px solid #8f9bae;border-radius:9px;padding:10px 12px;background:#fff;font-size:16px;font-weight:400;resize:vertical}
+.related{margin-top:12px;font-size:14px;color:var(--sub);display:flex;flex-wrap:wrap;gap:0 14px;align-items:center}
+
+/* Last-layer diagram */
+.gridface{display:grid;grid-template-columns:.42fr repeat(3,1fr) .42fr;grid-template-rows:.42fr repeat(3,1fr) .42fr;gap:2.4%;aspect-ratio:1;width:100%;font:700 13px/1 Consolas,ui-monospace,monospace}
+.tile{background:var(--paint);border-radius:12%;display:grid;place-items:center;font-style:normal;color:#101827;box-shadow:inset 0 0 0 1px #18212f55}
+.tile.mask{background:repeating-linear-gradient(45deg,#d5dbe5 0 3px,#f2f4f7 3px 6px)}
+.front{font-size:13px;font-weight:700;text-align:center;margin-top:4px}
+
+/* Tips and resources */
+.intro{margin:6px 0 18px}.intro p{margin-top:6px}
+.reading{padding:24px;margin-top:16px}.reading>p{margin:8px 0}
+.tipRow{border-top:1px solid var(--line);padding:18px 0 10px}
+.tipRow>p{margin:4px 0 6px;font-size:17px;color:var(--ink)}
+.tipTools{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center}
+.cb{display:inline-flex;align-items:center;gap:9px;min-height:44px;font-weight:600;font-size:15px;cursor:pointer}
+.cb input{width:22px;height:22px;accent-color:var(--accent);margin:0}
+.resourceGrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.resourceGrid .reading{margin:0}
+.links{display:flex;flex-direction:column;align-items:flex-start}
+
+/* Dialogs */
+dialog{border:0;border-radius:16px;padding:0;width:min(580px,94vw);max-height:92dvh;color:inherit;background:#fff;box-shadow:0 12px 60px #0b132855;overflow:auto}
+dialog.practice{width:min(660px,94vw)}
+dialog::backdrop{background:#10182cb0}
+body:has(dialog[open]),body:has(#deck:not([hidden])){overflow:hidden}
+.modalHead{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px 8px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:2}
+.modalContent{padding:18px 24px 22px}.modalContent>p{margin-bottom:10px}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 18px}
+.choices .outline{min-height:56px;flex-direction:column;gap:0}
+.challenge{font-size:21px;line-height:1.35;color:var(--ink);font-weight:600;margin-bottom:12px;letter-spacing:-.01em}
+.quiz{display:grid;grid-template-columns:160px minmax(0,1fr);gap:26px;align-items:start}
+.quiz .holding{font-size:15px}
+.answer{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}
+.check{background:var(--tint);padding:12px 14px;border-radius:9px;color:var(--ink)}
+.check b{display:block}
+.myNote{white-space:pre-wrap;overflow-wrap:anywhere;border-left:4px solid var(--r1);padding-left:12px;color:var(--ink)}
+.grade{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.grade button{min-height:64px;flex-direction:column;gap:0;padding:6px 4px}
+.quizFoot{border-top:1px solid var(--line);margin-top:18px;padding-top:8px}
+.result{padding:9px 0;border-bottom:1px solid var(--line)}
+.compare{width:100%;border-collapse:collapse;margin:6px 0 14px;font-size:15px}
+.compare th,.compare td{text-align:right;padding:7px 4px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.compare th:first-child{text-align:left}
+#notice{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:11px;font-size:15px;z-index:4;width:max-content;max-width:94vw;display:flex;align-items:center;gap:14px}
+#notice:empty{display:none}
+#notice button{color:#fff;text-decoration:underline;min-height:40px}
+#notice button:focus-visible{outline-color:#fff}
+
+@media(max-width:820px){
+ .skillRow{grid-template-columns:minmax(0,1fr) auto;padding:8px 14px 12px 4px}
+ .rate{grid-column:1/-1;grid-row:2;grid-template-columns:.8fr 1.15fr 1.1fr 1.3fr;margin-left:12px}
+ .legend{grid-template-columns:1fr 1fr}
+ .next{grid-template-columns:1fr 180px;gap:24px;padding:28px}
+}
+@media(max-width:600px){
+ header,main,footer,#storage,.subnav{padding-inline:14px}
+ header{padding-top:8px;gap:6px}.brand{font-size:17px;gap:7px}.logo{width:25px}
+ header .outline{padding:0 12px;font-size:14px}
+ .subnav{gap:0;justify-content:space-between}
+ main{padding-top:14px}h1{font-size:25px}
+ .next{grid-template-columns:1fr;gap:14px;padding:20px}
+ .nextArt{grid-row:1;width:132px;margin:auto}
+ .next .key{display:none}
+ .next .primary{width:100%}.next .actions{margin-top:16px}
+ .overall{gap:12px}.legend{font-size:13px;gap:8px 14px}
+ .filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.filters .text{grid-column:1/-1}
+ .stageBtn{padding:10px 14px;gap:10px;flex-wrap:wrap}
+ .stageName{font-size:16px;flex:1 1 0}.smcube{width:25px}
+ .stageBtn .track{order:1;flex:1 0 100%;height:6px}
+ .stageIntro,.warn{padding-inline:14px}.detail{padding:4px 14px 18px}.bonusBtn{padding-inline:14px}
+ .lesson,.quiz{grid-template-columns:minmax(0,1fr);gap:12px}
+ .lesson .figure,.quiz .figure{margin:auto;width:138px}
+ .reading{padding:18px 16px}.resourceGrid{grid-template-columns:1fr}
+ .modalHead{padding-left:16px}.modalContent{padding:14px 16px 18px}
+ .grade{grid-template-columns:1fr 1fr}
+ .challenge{font-size:19px}
+}
+
+/* Study deck: a fixed 1920 × 1080 canvas, controls outside it */
+#deck{position:fixed;inset:0;overflow:hidden;background:#131a28;color:#fff;z-index:5}
+#stage{position:absolute;top:calc(50% - 34px);left:50%;width:1920px;height:1080px;transform-origin:center}
+#deck:fullscreen #stage{top:50%;cursor:none}#deck:fullscreen #bar{display:none}
+#deck #bar :focus-visible{outline-color:#fff}
+#bar{position:absolute;inset:auto 0 0;height:68px;display:grid;grid-template-columns:1fr auto 1fr;padding:0 24px;align-items:center;background:#131a28}
+.closeDeck{justify-self:start;min-height:44px}
+.turn,.deckTools{display:flex;align-items:center;gap:8px}.deckTools{justify-self:end}
+.turn span{font-variant-numeric:tabular-nums;white-space:nowrap}
+#jump{background:#2b364c;color:#fff;text-align:center;appearance:textfield;width:48px;height:38px;border:1px solid #6c7a94;border-radius:7px;padding:2px}
+#jump::-webkit-inner-spin-button{appearance:none}
+#bar .mini:hover{background:#2b364c}
+.slide{width:1920px;height:1080px;position:relative;overflow:hidden;color:var(--ink);background:#fff}
+.lessonSlide{display:grid;grid-template-columns:1130px 1fr}
+.story{padding:80px 40px 80px 105px;display:flex;flex-direction:column;justify-content:space-between}
+.slCap{font-size:33px;font-weight:600;color:var(--sub)}
+.slText h1{font-size:84px;line-height:1.07;letter-spacing:-.04em;overflow-wrap:anywhere}
+.slText p{font-size:38px;margin-top:24px;line-height:1.32}
+.slLabel{font-size:28px;font-weight:700;margin:32px 0 12px}
+.slText .moves{gap:12px}.slText .moves span{font-size:38px;padding:5px 13px;border-radius:9px}
+.slText small{font-size:26px}
+.slLink a{font-size:30px;gap:14px}.slLink svg{width:30px;height:30px}
+.artside{background:#e6eaf1;display:flex;flex-direction:column;gap:50px;justify-content:center;align-items:center}
+.slArt{width:470px}.slArt .gridface{font-size:35px}.slArt .front{font-size:26px;margin-top:14px}.slArt .key{font-size:23px;margin-top:18px}
+.slHold{font-size:30px;font-weight:600}
+.tipSlide{display:flex;flex-direction:column;justify-content:space-between;padding:80px 105px;background:#22304f}
+.tipSlide.advanced{background:#141b29}.tipSlide *{color:#fff}
+.tipSlide .slText{width:1120px}.tipSlide .slText p{font-size:54px;margin-top:44px}
+.tipSlide .bigNo{position:absolute;font-size:440px;font-weight:800;color:#8d9cba;letter-spacing:-.06em;right:105px;top:50%;transform:translateY(-52%)}
+.memo{background:#000}.memo div{position:absolute;white-space:pre-wrap;overflow-wrap:anywhere;max-width:90%}
+.editor{margin:auto 18px auto auto;width:min(470px,94vw)}
+.editor .tabs button{padding:0 11px}#saveSlides{margin-left:auto}
+#menuState{font-size:13px;color:var(--sub);margin:10px 0}
+#editRows{max-height:54vh;overflow:auto}
+.slideRow{display:flex;align-items:center;gap:6px;min-height:48px}.slideRow s{flex:1}
+.slideRow input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent)}
+.slideRow input[data-field=title]{flex:1;min-width:0;border:0;padding:7px;background:transparent;font-size:15px}
+.viewing{background:var(--tint)}.editItem{border-radius:8px}
+.memoOptions{padding:8px}.memoOptions label{font-size:12px}.memoOptions input[type=number]{width:58px;display:block}
+.memoOptions input[type=color]{width:44px;height:44px;padding:0}.grip{cursor:grab;display:grid;place-items:center;width:28px}
+@media(max-width:570px){#bar{padding:0 6px}.turn,.deckTools{gap:0}#bar .mini{width:36px}.closeDeck{font-size:13px}.closeDeck svg{display:none}#jump{width:36px}.editor{margin:auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header id="header"></header>
+<nav class="subnav" id="subnav" aria-label="Pages"></nav>
+<div id="storage" role="status"></div>
+<main id="main"></main>
+<noscript><p style="max-width:1040px;margin:auto;padding:24px">My CFOP Notebook needs JavaScript to show drills and save your ratings. The course it follows is <a href="https://www.cube.academy/beginner-cfop">Beginner CFOP at Cube Academy</a>.</p></noscript>
+<footer id="foot"></footer>
+<dialog id="modal" aria-labelledby="modalTitle"></dialog>
+<div id="notice" role="status"></div>
+<div id="deck" role="region" aria-label="Study slides" hidden><div id="stage"></div><div id="bar"></div></div>
+<input hidden type="file" accept=".json,application/json" id="upload" aria-label="Backup file">
+
+<script type="application/json" id="curriculum">
+{
+  "course": "https://www.cube.academy/beginner-cfop",
+  "resources": {
+    "firstSolve": "https://www.cube.academy/how-to-solve-a-rubiks-cube",
+    "notation": "https://www.cube.academy/cube-notation",
+    "beginnerCross": "https://www.youtube.com/watch?v=M-vKaV2NbEo&t=185s",
+    "crossTips": "https://www.youtube.com/watch?v=HDlDcRhCR0Q&t=16s",
+    "swaps": "https://chinmay47.home.blog/2020/04/23/rubiks-cube3x3-crosscfop/",
+    "oll": "https://www.cube.academy/2-look-oll-algs",
+    "pll": "https://www.cube.academy/2-look-pll-algs"
+  },
+  "skills": [
+    {"id": "cross-top", "name": "Top edge with white facing up", "cue": "The white sticker faces up. Where should its side color go?", "bonus": false, "drills": [{"setup": "F2 U", "answer": "U' F2", "why": "Line up the side sticker with its center, then turn that face halfway down.", "video": "B", "sec": 83}]},
+    {"id": "cross-direct", "name": "Direct insert", "cue": "A middle edge already matches its side center. Which turn brings white down?", "bonus": false, "drills": [{"setup": "F", "answer": "F'", "why": "White faces left. The front color matches, so a single front turn finishes the cross.", "video": "B", "sec": 155}]},
+    {"id": "cross-opposite", "name": "Opposite-center insert", "cue": "Red is beside orange. How can you move red across and keep the other three edges?", "bonus": false, "drills": [{"setup": "F2 R F2", "answer": "F2 R' F2", "why": "White faces front and red faces left. Swing across to red on the right, insert and restore the front edge.", "hold": "White down, blue front, red right", "video": "B", "sec": 214}, {"setup": "L2 F L2", "answer": "L2 F' L2", "why": "White faces left and red faces back. Swing across to red at the front, insert and restore the left edge.", "hold": "White down, red front, blue left", "video": "B", "sec": 214}]},
+    {"id": "cross-move", "name": "Move-over", "cue": "The side color matches neither its own center nor the opposite one. Which slot must come over?", "bonus": false, "drills": [{"setup": "D R' D'", "answer": "D R D'", "why": "Bring the open front slot to the right, insert the back-right edge, then undo the bottom turn.", "video": "B", "sec": 227}]},
+    {"id": "cross-relative", "name": "Relative order and final D-align", "cue": "Three edges already agree with each other. Can you place the fourth before matching centers?", "bonus": false, "drills": [{"setup": "D' R'", "answer": "R D", "why": "Insert at the right relative position. A quarter-turn lines up all four.", "video": "B", "sec": 648}, {"setup": "D2 R'", "answer": "R D2", "why": "Preserve the opposite pairs. Align the whole cross with a half-turn.", "video": "B", "sec": 637}]},
+    {"id": "cross-bad", "name": "Fix flipped edges", "cue": "White points sideways on a top or bottom edge. How can you get it into the middle layer?", "bonus": false, "drills": [{"setup": "F' R'", "answer": "R F", "why": "Replace the flipped bottom edge with the ready edge using a quarter-turn. The displaced edge lands in the middle, ready for the front.", "video": "T", "sec": 199}, {"setup": "R F'", "answer": "F R'", "why": "Inserting the front edge drags the flipped top edge into the middle. Finish on the right.", "video": "T", "sec": 158}, {"setup": "R' F' R", "answer": "R' F R", "why": "Sledge from this top-right position. The last turn restores the right edge. Omit it only if nothing needs restoring.", "video": "B", "sec": 107}, {"setup": "D' F' D R'", "answer": "R D' F D", "why": "The bottom-right edge is flipped in its own slot. Lift it a quarter-turn, move its slot over, insert and realign.", "video": "B", "sec": 299}]},
+    {"id": "cross-bottom", "name": "White down in the wrong slot", "cue": "A white sticker faces down but the side color is wrong. Will a D turn preserve your work?", "bonus": false, "drills": [{"setup": "R2 U F2", "answer": "F2 U' R2", "why": "A lone D turn would misalign solved edges. Replace the wrong edge, line it up on top, then return it to its own slot.", "video": "B", "sec": 264}]},
+    {"id": "swap-adjacent", "name": "Adjacent swap", "cue": "White is up. Front and left are wrong. Right and back match. How do you fix the cross?", "bonus": true, "drills": [{"setup": "U' R U2 R' U' R U' R'", "answer": "R U R' U R U2 R' U", "why": "Keep the two unsolved edges at front and left. Include the final U.", "hold": "White up, green front, red right"}]},
+    {"id": "swap-opposite", "name": "Opposite swap", "cue": "White is up. Front and back are wrong. Left and right match. How do you fix the cross?", "bonus": true, "drills": [{"setup": "U2 M2 U2 M2", "answer": "M2 U2 M2 U2", "why": "Keep the two unsolved edges at front and back. M2 turns only the middle slice between left and right.", "hold": "White up, green front, red right"}]},
+    {"id": "f2l-match", "name": "Find the pair", "cue": "Which corner belongs with the green-orange edge, and where do they go?", "bonus": false, "drills": [{"setup": "R U2 R'", "answer": "R U2 R'", "why": "Look at the upper back-left corner and upper left edge. The white-green-orange corner and green-orange edge belong between the front and right centers."}]},
+    {"id": "f2l-right", "name": "Right insert", "cue": "A connected pair sits above the front-left area. How can it go into the right slot intact?", "bonus": false, "drills": [{"setup": "R U R'", "answer": "R U' R'", "why": "Open the right slot, bring the pair over, then close the slot."}]},
+    {"id": "f2l-left", "name": "Left insert", "cue": "A connected pair sits above the front-right area. How can it go into the left slot intact?", "bonus": false, "drills": [{"setup": "L' U' L", "answer": "L' U L", "why": "Mirror the right insert. Keep the other three pairs intact."}]},
+    {"id": "f2l-pair", "name": "Pair separated pieces", "cue": "The corner is at upper front-right and its edge is at upper back. How can you join them?", "bonus": false, "drills": [{"setup": "R U' R'", "answer": "R U R'", "why": "Turn the corner toward the back edge to join them. Bring the pair to the front and insert."}]},
+    {"id": "f2l-split", "name": "Separate a mismatched pair", "cue": "The two pieces touch, but white faces up. Can you separate them without breaking solved pairs?", "bonus": false, "drills": [{"setup": "R U' R' U R U2 R'", "answer": "R U2 R' U' R U R'", "why": "Use the empty slot to split the pieces. Reposition the corner, then pair and insert."}]},
+    {"id": "f2l-rescue", "name": "Recover a trapped piece", "cue": "The corner is twisted in its slot. How can you bring it back to the top and solve the pair?", "bonus": false, "drills": [{"setup": "R U R' U' R U R'", "answer": "R U' R' U R U' R'", "why": "Free the corner into a connected pair. Move the pair over and insert. Check the full first two layers."}]},
+    {"id": "oll-line", "name": "Line", "look": "edges", "bonus": false, "setup": "F U R U' R' F'", "grid": "_xYx_/xx-xx/-YYY-/xx-xx/_xYx_", "why": "Two yellow edges point left and right."},
+    {"id": "oll-elbow", "name": "Elbow", "look": "edges", "bonus": false, "setup": "f U R U' R' f'", "grid": "_xYx_/xx-xx/Y-YY-/xxYxx/_x-x_", "why": "Yellow edges point toward you and to the right."},
+    {"id": "oll-dot", "name": "Dot", "look": "edges", "bonus": true, "setup": "f U R U' R' f' F U R U' R' F'", "grid": "_xYx_/xx-xx/Y-Y-Y/xx-xx/_xYx_", "why": "No yellow edge faces up. Apply Line and then Elbow in this hold."},
+    {"id": "oll-sune", "name": "Sune", "look": "corners", "bonus": false, "setup": "R U2 R' U' R U' R'", "grid": "_Y--_/--Y-Y/-YYY-/-YY--/_--Y_", "why": "One yellow corner faces up at front-left. The front-right corner shows yellow in front."},
+    {"id": "oll-anti", "name": "Anti-Sune", "look": "corners", "bonus": false, "setup": "R U R' U R U2 R'", "grid": "_---_/Y-YY-/-YYY-/--Y-Y/_Y--_", "why": "One yellow corner faces up at back-right. The front-left corner shows yellow in front."},
+    {"id": "oll-h", "name": "H", "look": "corners", "bonus": false, "setup": "R U2 R' U' R U R' U' R U' R'", "grid": "_---_/Y-Y-Y/-YYY-/Y-Y-Y/_---_", "why": "No corner faces up. Both left and right sides each have two yellow corner stickers."},
+    {"id": "oll-pi", "name": "Pi", "look": "corners", "bonus": false, "setup": "R' U2 R2 U R2 U R2 U2 R'", "grid": "_--Y_/Y-Y--/-YYY-/Y-Y--/_--Y_", "why": "No corner faces up. Only the left side has two yellow corner stickers."},
+    {"id": "oll-t", "name": "T / Chameleon", "look": "corners", "bonus": false, "setup": "F R' F' r U R U' r'", "grid": "_Y--_/--YY-/-YYY-/--YY-/_Y--_", "why": "Both right corners face up. The other yellows point toward the front and back."},
+    {"id": "oll-bow", "name": "Bowtie", "look": "corners", "bonus": false, "setup": "R' F' r U R U' r' F", "grid": "_---_/Y-YY-/-YYY-/-YY--/_--Y_", "why": "Opposite corners face up at back-right and front-left."},
+    {"id": "oll-headlights", "name": "Headlights", "look": "corners", "bonus": false, "setup": "R U2 R D R' U2 R D' R2", "grid": "_---_/-YYY-/-YYY-/--Y--/_Y-Y_", "why": "Both back corners face up. Both front corners show yellow toward you."},
+    {"id": "pll-y", "name": "Diagonal corners / Y", "look": "corners", "bonus": false, "setup": "F R' F' R U R U' R' F R U' R' U R U R' F'", "grid": "_FxB_/RYYYR/xYYYx/LYYYL/_FxB_", "why": "No side has matching corner stickers. Ignore the edges for this step."},
+    {"id": "pll-t", "name": "Adjacent corners / T", "look": "corners", "bonus": false, "setup": "F R U' R' U R U R2 F' R U R U' R'", "grid": "_BxR_/LYYYF/xYYYx/LYYYB/_FxR_", "why": "Exactly one side has matching corner stickers. Hold that pair on the left."},
+    {"id": "pll-ua", "name": "Ua", "look": "edges", "bonus": false, "setup": "R' U R' U' R' U' R' U R U R2", "grid": "_BLB_/LYYYR/RYYYB/LYYYR/_FFF_", "why": "The front row matches. The back edge belongs on the left."},
+    {"id": "pll-ub", "name": "Ub", "look": "edges", "bonus": false, "setup": "R2 U' R' U' R U R U R U' R", "grid": "_BRB_/LYYYR/BYYYL/LYYYR/_FFF_", "why": "The front row matches. The back edge belongs on the right."},
+    {"id": "pll-h", "name": "H perm", "look": "edges", "bonus": false, "setup": "M2 U M2 U2 M2 U M2", "grid": "_BFB_/LYYYR/RYYYL/LYYYR/_FBF_", "why": "Each edge belongs across from its current face."},
+    {"id": "pll-z", "name": "Z perm", "look": "edges", "bonus": false, "setup": "U' M2 U2 M U M2 U M2 U M", "grid": "_BLB_/LYYYR/BYYYF/LYYYR/_FRF_", "why": "Front and right edges trade places, as do back and left. Recheck top alignment after the slice moves."}
+  ],
+  "tips": [
+    {"id": "B1", "sec": 322, "topic": "Choose an order", "action": "Line up a white-down edge before it gets trapped. Then look for the cheapest insertion."},
+    {"id": "B2", "sec": 357, "topic": "Plan ahead", "action": "Pick two edges before turning. Predict where the second will land after your first move."},
+    {"id": "B3", "sec": 388, "topic": "Keep your grip", "action": "Use opposite colors to insert at the back without looking. Allow a rotation while learning if it helps."},
+    {"id": "B4", "sec": 454, "topic": "Protect the next edge", "action": "Compare a left and right insertion. Choose the one that leaves the next edge easier."},
+    {"id": "B5", "sec": 523, "topic": "Bottom turns", "action": "Move the slot with one ring finger. Use the other to return it without regripping."},
+    {"id": "B6", "sec": 565, "topic": "Combine turns", "action": "Pause halfway through a double turn. Can another edge go in before you finish it?"},
+    {"id": "B7", "sec": 674, "topic": "Choose a color", "action": "Compare white against an easier color. Count edges already solved relative to each other."},
+    {"id": "T1", "sec": 38, "topic": "Move count", "action": "Count face turns, with a half-turn worth one. Compare with a typical optimal 5–7. Eight suffices, but speed matters too."},
+    {"id": "T2", "sec": 67, "topic": "Relative order", "action": "Match the ring of side colors first. Move an empty slot under an edge and defer center alignment."},
+    {"id": "T3", "sec": 120, "topic": "Fix flipped edges", "action": "Mark sideways white stickers on top or bottom. Let another insertion push one into the middle."},
+    {"id": "T4", "sec": 212, "topic": "Sledge angles", "action": "Try a flipped upper edge from the right, left and back. Avoid leaving one flipped in its own bottom slot."},
+    {"id": "T5", "sec": 256, "topic": "Replacement", "action": "Replace a misplaced bottom edge with the correct one. Track the ejected edge for immediate reuse."},
+    {"id": "T6", "sec": 310, "topic": "Opposite centers", "action": "Compare shifting D2 with swinging the edge across. Can the swing also solve another edge?"},
+    {"id": "T7", "sec": 344, "topic": "Plan ahead", "action": "Predict two edges and test eyes closed. Build to three, then four. Eventually inspect in 15 seconds."},
+    {"id": "T8", "sec": 423, "topic": "Execution", "action": "Compare a regrip-heavy back turn with an extra bottom turn and smoother insert. Keep the faster route."},
+    {"id": "T9", "sec": 489, "topic": "Choose a color", "action": "Try white and yellow on the same scramble before considering all six colors."},
+    {"id": "T10", "sec": 526, "topic": "Experiment", "action": "Replay a scramble. Find a second route and compare turns, regrips and the transition into F2L."}
+  ]
+}
+</script>
+<script>
+"use strict";
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+const DB=JSON.parse($('#curriculum').textContent);
+
+/* ---------- Curriculum helpers ---------- */
+const DAY=86400000,INTERVAL=[0,1,2,7];
+const labels=['New','Recognize','With help','From memory'];
+const levels=['Still learning it.','I can identify the case.','I can do it with a cue.','I can recognize and complete it unaided.'];
+const stages=['Cross','F2L','OLL','PLL'];
+const stageTitles=['Cross','F2L · First two layers','OLL · Orient the last layer','PLL · Permute the last layer'];
+const stageGoals=['Build a bottom cross and match all four side centers.','Find, connect and insert corner-edge pairs while preserving earlier work.','Get a yellow cross, then turn all yellow corners upward.','Position the corners, then the edges, and align the top.'];
+const skills=DB.skills,tips=DB.tips,R=DB.resources,core=skills.filter(s=>!s.bonus);
+const byId=id=>skills.find(s=>s.id===id),tipById=id=>tips.find(t=>t.id===id);
+const stage=s=>({cross:0,swap:0,f2l:1,oll:2,pll:3}[s.id.split('-')[0]]);
+const isSwap=s=>s.id.startsWith('swap-');
+const coreIn=i=>core.filter(s=>stage(s)===i),bonusIn=i=>skills.filter(s=>s.bonus&&stage(s)===i);
+
+function solutionFromSetup(setup) {
+  return setup.trim().split(/\s+/).reverse().map(m =>
+    m.endsWith("2") ? m : m.endsWith("'") ? m.slice(0, -1) : m + "'"
+  ).join(" ")
+}
+const variants=s=>s.drills||[{setup:s.setup,why:s.why,answer:solutionFromSetup(s.setup)}];
+const hold=d=>d.hold||'White down, green front, orange right';
+
+// Cross coaching shown with the details and after a reveal, never before.
+const coach={
+ 'cross-top':'If the side color does not match yet, turn U until it does. U turns leave the bottom alone.',
+ 'cross-direct':'The direction depends on which side of the face the edge is on. Choose the turn that brings white down.',
+ 'cross-opposite':'Red is opposite orange. Blue is opposite green. Each setup has its own hold, so these two sequences are not interchangeable from one hold.',
+ 'cross-move':'Turn the bottom back afterward so the finished edges return to their centers.',
+ 'cross-relative':'Red stays opposite orange and blue stays opposite green. D, D\' or D2 can finish it. Use whichever lines up the centers.',
+ 'cross-bad':'If an insertion knocks out a finished edge, restore it before you move on.',
+ 'cross-bottom':'A D turn moves all four bottom edges together. It helps only when they already agree with each other.',
+ 'swap-adjacent':'Turn U first to see if the cross lines up. Other pieces can move. Turn the cube back to white down for F2L.',
+ 'swap-opposite':'Turn U first to see if the cross lines up. Other pieces can move. Turn the cube back to white down for F2L.'
+};
+const tipIds={'cross-top':['B1','B2','B3'],'cross-direct':['B4','B6','T1'],'cross-opposite':['T6','B3','T8'],'cross-move':['T2','B5'],'cross-relative':['T2','T7','B7','T9'],'cross-bad':['T3','T4','T5'],'cross-bottom':['T5','B1','T10']};
+const tipGroups=[['B1','B4'],['B2','T7'],['B3','T8'],['B7','T9'],['T3','T4','T5']];
+const partners=t=>(tipGroups.find(g=>g.includes(t.id))||[]).filter(id=>id!==t.id).map(tipById);
+const tipName=t=>(t.id[0]==='B'?'Beginner ':'Challenge ')+t.id.slice(1);
+
+function prompt(s){
+ if(s.cue)return s.cue;
+ return {oll:{edges:'Which edge pattern is this? Make the yellow cross.',corners:'Which corner pattern is this? Turn every yellow corner up.'},
+  pll:{edges:'Which edge case is this? Finish the cube.',corners:'Which corner case is this? Put the corners in place.'}}[s.id.split('-')[0]][s.look]
+}
+function selfCheck(s){
+ if(isSwap(s))return 'The white cross is on top. Do all four side colors match their centers?';
+ if(stage(s)===0)return 'All four white stickers point down. Do the side colors match their centers?';
+ if(stage(s)===1)return 'The white cross is intact. Are all four corner-edge pairs solved?';
+ if(stage(s)===2)return s.look==='edges'?'The first two layers are intact. Is there a yellow cross on top?':'The first two layers are intact. Is the whole top face yellow?';
+ return s.look==='corners'?'The top is yellow. Do the two corner stickers on every side match? Ignore the edges.':'Is every side a single color? If not, try turning the top layer.'
+}
+
+/* ---------- Links ---------- */
+const timeLabel=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+function jump(v,sec){const u=new URL(v==='B'?R.beginnerCross:R.crossTips);u.searchParams.set('t',sec+'s');return u.href}
+const link=(url,title)=>`<a class="ext" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(title)} ${icon('out',14)}</a>`;
+function source(s,d){
+ return d.video?link(jump(d.video,d.sec),(d.video==='B'?'Solving the Cross':'10 Must Know Cross Tips')+' at '+timeLabel(d.sec))
+  :isSwap(s)?link(R.swaps,'Edge swap reference'):link(R[s.id.split('-')[0]]||DB.course,s.grid?'Cube Academy finger tricks':'Beginner CFOP at Cube Academy')
+}
+
+/* ---------- Drawing ---------- */
+const paths={right:'M5 12h14m-6-6 6 6-6 6',left:'M19 12H5m6-6-6 6 6 6',next:'m9 6 6 6-6 6',back:'m15 6-6 6 6 6',out:'M7 17 18 6M7 6h11v11',x:'M6 6l12 12M6 18 18 6',
+ full:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',undo:'M4 4v6h6m-6 0q4-7 11-5a8 8 0 0 1-2 15H8',note:'M14 4H4v16h16V10m-10 1 8-8 3 3-8 8-4 1z',
+ check:'m4 12 5 5L20 6',info:'M12 3a9 9 0 1 0 .01 0M12 11v5m0-9v.5',trash:'M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15m-7 4v7m4-7v7'};
+const icon=(n,size=18)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[n]}"/></svg>`;
+const btn=(a,label,style='',attrs='')=>`<button type="button" data-a="${esc(a)}" class="${style}" ${attrs}>${label}</button>`;
+const mini=(a,i,t)=>btn(a,icon(i,19),'mini',`aria-label="${esc(t)}" title="${esc(t)}"`);
+const tones={R:'#ff5a55',B:'#4a88ff',G:'#22cf8e',Y:'#ffda29',W:'#ffffff',O:'#ff9138',X:'#dfe4ec',Z:'#4b5568'};
+
+// Sticker order: top, front, right. Each face reads left to right, top to bottom, seen from the front-right.
+// tests/curriculum.test.mjs regenerates every entry from the setup on a 54-sticker cube.
+const faces={"F2 U":"WYYWYYWYYROOGGGGGGBBBROOROO","F":"YYYYYYRRRGGGGGGGGGYOOYOOYOO","F2 R F2":"YYBYYBGYYWBBWBBYBBROORRRRRR","L2 F L2":"GYYYYYYBBROORRRRRRWGGYGGYGG","D R' D'":"YYOYYBYYBGGYGGYOOGOOGOOGWOO","D' R'":"YYRYYBYYBGGYGGYOOYOOBOOBOOB","D2 R'":"YYGYYBYYBGGYGGYBBYOOROOROOR","F' R'":"YYBYYBOOBGGYGGYGGOOOOOOOWWW","R F'":"YYGYYGOOOWWWGGGGGGBOOWOOWOO","R' F' R":"YYYYYGOOGYYRGGGGGGWWGOOOOOO","D' F' D R'":"YYWYYBOOBGGYGGYGGBOOOOOGWWG","R2 U F2":"YYYYYYYWWBGGBGGOOORBBROOBOO","U' R U2 R' U' R U' R'":"GWOWWWWWBROWGGGGGGRRWRRRRRR","U2 M2 U2 M2":"WWWWWWWWWGBGGGGGBGRRRRRRRRR","R U2 R'":"GYYGYYGYGYBYGGYGGYROOROOROO","R U R'":"YYYYYYGGROOYGGYGGGBOOBOOYOO","L' U' L":"YYYYYYOGGYRRYGGGGGWGGOOOOOO","R U' R'":"GGYYYYYYORRGGGYGGYWOOGOOGOO","R U' R' U R U2 R'":"YYGYYGOYWYBOGGYGGYGOOROOROO","R U R' U' R U R'":"YYRYYGGYBYBYGGYGGWOOYOOOGOO"};
+const smCubes=['XWXWWWXWXXGXXGXXXXXOXXOXXXX','XXXXXXXXXXXXGGGGGGXXXOOOOOO','YYYYYYYYYRGOGGGGGGBOROOOOOO','YYYYYYYYYGGGGGGGGGOOOOOOOOO'];
+function cube(str,letters=false){
+ const row=str.length===12?2:3,sz=120/row;
+ return `<svg class="cube" aria-hidden="true" viewBox="0 0 220 238" xmlns="http://www.w3.org/2000/svg"><path d="M106 5q4-2 8 0l96 47q6 3 6 9v115q0 7-6 10l-95 47q-5 2-10 0l-95-47q-6-3-6-10V61q0-6 6-9Z" fill="#18212f"/>
+ ${['matrix(.84 .413 -.84 .413 110 8)','matrix(.84 .413 0 .98 8.5 60.5)','matrix(.84 -.413 0 .98 111 110.1)'].map((m,f)=>`<g transform="${m}">${[...str.slice(f*row*row,(f+1)*row*row)].map((c,j)=>{
+  const x=j%row*sz+2,y=Math.floor(j/row)*sz+2,w=sz-4;
+  return `<rect x="${x}" y="${y}" width="${w}" height="${w}" rx="5" fill="${tones[c]}"/>${letters&&c!=='X'?`<text x="${x+w/2}" y="${y+w/2+7}" text-anchor="middle" font-family="Consolas,monospace" font-size="20" font-weight="700" fill="#101827">${c}</text>`:''}`}).join('')}</g>`).join('')}</svg>`
+}
+const tokenName={Y:'yellow','-':'not yellow',x:'ignore',F:'green',R:'orange',B:'blue',L:'red'};
+const tokenTone={Y:'Y','-':'Z',x:'X',F:'G',R:'O',B:'B',L:'R'};
+function describe(grid){
+ const g=grid.split('/'),say=t=>[...t].map(c=>tokenName[c]).join(', '),side=c=>g.slice(1,4).map(r=>r[c]).join('');
+ return `Seen from above with the front at the bottom. Back side, left to right: ${say(g[0].slice(1,4))}. Top, back row: ${say(g[1].slice(1,4))}. Top, middle row: ${say(g[2].slice(1,4))}. Top, front row: ${say(g[3].slice(1,4))}. Front side, left to right: ${say(g[4].slice(1,4))}. Left side, back to front: ${say(side(0))}. Right side, back to front: ${say(side(4))}.`
+}
+function face(s,full){
+ const cells=[...s.grid.replaceAll('/','')];
+ return `<div class="gridface" ${full?`role="img" aria-label="${describe(s.grid)}"`:'aria-hidden="true"'}>${cells.map(x=>x==='_'?'<span></span>':`<i class="tile ${x==='x'?'mask':''}" data-t="${x}" style="--paint:${tones[tokenTone[x]]}">${full&&/[YFRBL]/.test(x)?x:''}</i>`).join('')}</div>${full?`<div class="front" aria-hidden="true">▲ Front</div><p class="key" aria-hidden="true">${s.id.startsWith('pll')?'Y yellow. Sides: F green, R orange, B blue, L red.':'Y yellow. Dark is not yellow.'}${s.grid.includes('x')?' Striped: ignore.':''}</p>`:''}`
+}
+const visual=(s,d,full=true)=>s.grid?face(s,full):cube(faces[d.setup],full)+(full?'<p class="key" aria-hidden="true">After the setup. Letters are sticker colors.</p>':'');
+const moves=m=>`<code class="moves">${m.split(' ').map(t=>'<span>'+esc(t)+'</span>').join(' ')}</code>`;
+function solution(s,d){
+ return s.id==='pll-z'?moves(d.answer.slice(0,-2))+'<div class="cap">Final top alignment for this setup</div>'+moves('U'):moves(d.answer)
+}
+
+/* ---------- Saved progress ---------- */
+const storeKey='cfopNotebook.v1.'+location.pathname.replace(/index\.html$/i,''),undoKey=storeKey+'.undo',deckKey=storeKey+'.slides';
+const empty=()=>({version:1,skills:{},tips:{}}),blank=()=>({level:0,before:null,due:null,note:'',log:[]});
+function check(ok){if(!ok)throw Error('Invalid CFOP Notebook data')}
+function validate(d){
+ const map=x=>!!x&&typeof x==='object'&&!Array.isArray(x),note=x=>typeof x==='string'&&x.length<=5000;
+ const day=x=>Number.isSafeInteger(x)&&x>0&&x<8640000000000000,rank=x=>[0,1,2,3].includes(x);
+ const only=(x,keys)=>Object.keys(x).every(k=>keys.includes(k));
+ check(map(d)&&d.version===1&&map(d.skills)&&map(d.tips)&&only(d,['version','skills','tips']));
+ for(const [id,x] of Object.entries(d.skills)){
+  const s=byId(id);check(s&&map(x)&&only(x,['level','before','due','note','log'])&&rank(x.level)&&(x.before===null||rank(x.before))&&(x.due===null||day(x.due))&&note(x.note)&&Array.isArray(x.log));
+  for(const e of x.log)check(map(e)&&only(e,['at','level','v'])&&day(e.at)&&rank(e.level)&&Number.isInteger(e.v)&&e.v>=0&&e.v<variants(s).length)
+ }
+ for(const [id,x] of Object.entries(d.tips))check(tipById(id)&&map(x)&&only(x,['done','note'])&&typeof x.done==='boolean'&&note(x.note));
+ return d
+}
+let state=empty(),undo=null,canSave=true,unreadable=null;
+try{
+ const raw=localStorage.getItem(storeKey);
+ if(raw===null)localStorage.setItem(storeKey,JSON.stringify(state));
+ else try{state=validate(JSON.parse(raw))}catch{unreadable=raw;canSave=false}
+ if(canSave){const u=JSON.parse(localStorage.getItem(undoKey));if(u&&byId(u.id)&&validate({version:1,skills:{[u.id]:u.x},tips:{}}))undo=u}
+}catch{if(!Object.keys(state.skills).length)try{localStorage.setItem(storeKey,JSON.stringify(state))}catch{canSave=false}}
+function save(){
+ if(unreadable===null)try{
+  localStorage.setItem(storeKey,JSON.stringify(state));
+  undo?localStorage.setItem(undoKey,JSON.stringify(undo)):localStorage.removeItem(undoKey);canSave=true
+ }catch{canSave=false}
+ showSaved()
+}
+const saveText=()=>canSave?'Saved on this browser':'Not saved. Export a backup before closing';
+function showSaved(){
+ $('#storage').innerHTML=canSave?'':unreadable!==null?'The saved progress here cannot be read, so it has been left alone and saving is paused. Open Backup to download it, import a backup or start over.':'This browser is not saving changes. Your work lasts until you close this page. Open Backup and export a copy.';
+ $('#foot').innerHTML=`<span class="savestate">${icon(canSave?'check':'info',16)} ${saveText()}</span><span>Follows <a href="${DB.course}" target="_blank" rel="noopener noreferrer">Beginner CFOP</a> by Cube Academy and CubeHead</span>`;
+ const q=$('#quizSaved');if(q)q.textContent=saveText()
+}
+// Another tab on the same page saved something: pick it up instead of overwriting it later.
+addEventListener('storage',e=>{
+ if(e.key!==storeKey||!e.newValue)return;
+ try{state=validate(JSON.parse(e.newValue));undo=null}catch{return}
+ if(!modal.open&&!typing())render()
+});
+const typing=()=>!!document.activeElement?.matches('textarea,input');
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!modal.open&&deck.hidden&&!typing())render()});
+
+const rec=s=>state.skills[s.id]||blank(),tipRec=t=>state.tips[t.id]||{done:false,note:''};
+const known=arr=>arr.filter(s=>rec(s).level===3).length;
+const due=s=>rec(s).due!==null&&rec(s).due<=Date.now();
+const shortDate=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric'});
+
+/* ---------- What to practice ---------- */
+// Overdue first (oldest due first), then new skills in course order, then the earliest scheduled.
+function order(arr){
+ const key=s=>due(s)?0:rec(s).level===0?1:2;
+ return [...arr].sort((a,b)=>key(a)-key(b)||(rec(a).due||0)-(rec(b).due||0))
+}
+function nextVariant(s){const last=rec(s).log.at(-1);return last?(last.v+1)%variants(s).length:0}
+function reason(s){
+ const x=rec(s);
+ if(due(s))return x.level===0?'Suggested because you marked it New and it is ready to try again.':'Suggested because its review was due '+shortDate(x.due)+'.';
+ if(x.level===0)return s===core[0]?'Suggested because it is the first Cross drill in the course.':'Suggested because it is the next new skill in course order.';
+ return 'Nothing is due. This is your earliest review, set for '+shortDate(x.due)+', so it is optional today.'
+}
+function sessionFor(which){
+ const arr=which==='all'?core:which==='swap'?bonusIn(0):which==='dot'?bonusIn(2):coreIn(+which);
+ let pool=arr;
+ if(which==='all'){const ready=core.filter(s=>due(s)||rec(s).level===0);if(ready.length)pool=ready}
+ return order(pool).slice(0,5).map(s=>({id:s.id,v:nextVariant(s)}))
+}
+function rate(s,level,v=null){
+ const x=state.skills[s.id]??=blank(),now=Date.now();
+ undo={id:s.id,x:structuredClone(x)};
+ x.before=x.level;x.level=level;x.due=now+INTERVAL[level]*DAY;
+ if(v!==null)x.log.push({at:now,level,v});
+ save()
+}
+function revert(){
+ if(!undo)return;
+ const {id,x}=undo;x.note=rec(byId(id)).note;state.skills[id]=x;undo=null;
+ save();render();toast(byId(id).name+' is back to '+labels[x.level])
+}
+
+/* ---------- Pages ---------- */
+let page='home',openStages=new Set([0]),openBonus=new Set(),opened='',shown={},whichTips='B',opener='';
+const filters={stage:'all',level:'all',due:'all'},filtering=()=>Object.values(filters).some(v=>v!=='all');
+const modal=$('#modal'),main=$('#main');
+const focusKey=el=>!el||el===document.body?'':el.id?'#'+el.id:el.dataset.a?`[data-a="${el.dataset.a}"]`:el.dataset.tip?`[data-tip="${el.dataset.tip}"]`:'';
+const refocus=(key,root=document)=>{const el=key&&root.querySelector(key);if(el)el.focus({preventScroll:true});return !!el};
+let toastTimer;
+function toast(text,action=''){
+ clearTimeout(toastTimer);$('#notice').innerHTML='<span>'+esc(text)+'</span>'+action;
+ toastTimer=setTimeout(()=>$('#notice').innerHTML='',6000)
+}
+function render(){
+ const key=modal.open?'':focusKey(document.activeElement);
+ $('#header').innerHTML=btn('home',`<span class="logo">${cube('XXXXZZZZXXXX')}</span>My CFOP Notebook`,'brand')+btn('practice','Practice','outline','id="practiceBtn"')+btn('backup','Backup','outline','id="backupBtn"');
+ $('#subnav').innerHTML=[['home','Skills'],['tips','Cross tips'],['slides','Study slides'],['resources','Resources']].map(([p,t])=>`<a id="nav-${p}" href="#${p}" ${page===p?'aria-current="page"':''}>${t}</a>`).join('');
+ main.innerHTML=page==='tips'?tipsPage():page==='resources'?resources():home();
+ showSaved();refocus(key)
+}
+function home(){
+ const s=order(core)[0],v=nextVariant(s),d=variants(s)[v],n=known(core);
+ const select=(id,label,opts)=>`<label>${label}<select id="f-${id}" data-filter="${id}">${opts.map(([val,t])=>`<option value="${val}" ${filters[id]===String(val)?'selected':''}>${t}</option>`).join('')}</select></label>`;
+ return `<section class="panel next" aria-labelledby="nextTitle"><div><div class="eyebrow">Next drill · ${stages[stage(s)]}</div><h1 id="nextTitle">${prompt(s)}</h1><p class="why">${reason(s)}</p>
+  <div class="actions">${btn('try:'+s.id+':'+v,'Try it','primary','id="tryNext"')}</div></div><div class="nextArt">${visual(s,d)}</div></section>
+ <div class="overall"><b>${n}/28 from memory</b><span class="track" role="progressbar" aria-label="Core skills from memory" aria-valuemin="0" aria-valuemax="28" aria-valuenow="${n}"><i style="width:${n/28*100}%"></i></span>${undo?btn('undo',icon('undo',16)+'Undo last rating','text','id="undoBtn"'):''}</div>
+ <ul class="legend" aria-label="What the ratings mean">${labels.map((l,i)=>`<li><b><i class="dot r${i}"></i>${l}</b>${levels[i]}</li>`).join('')}</ul>
+ <div class="filters">${select('stage','Stage',[['all','All'],...stages.map((t,i)=>[i,t])])}${select('level','Status',[['all','All'],...labels.map((t,i)=>[i,t])])}${select('due','Review date',[['all','Any'],['now','Due now'],['week','Next 7 days'],['none','Not scheduled']])}${filtering()?btn('clear','Clear filters','text'):''}</div>
+ ${stages.map((_,i)=>filters.stage==='all'||+filters.stage===i?stageSection(i):'').join('')}
+ <p><small>New to cubing? Optional first steps: <a href="${R.firstSolve}" target="_blank" rel="noopener noreferrer">First solve</a> and <a href="${R.notation}" target="_blank" rel="noopener noreferrer">Notation</a>.</small></p>`
+}
+function matches(s){
+ const x=rec(s);
+ return (filters.level==='all'||x.level===+filters.level)&&(filters.due==='all'||(filters.due==='none'?x.due===null:x.due!==null&&x.due<=Date.now()+(filters.due==='week'?7*DAY:0)))
+}
+function stageSection(i){
+ const arr=coreIn(i),n=known(arr),open=openStages.has(i),found=arr.filter(matches),extra=bonusIn(i).filter(matches),showExtra=openBonus.has(i);
+ return `<section class="panel stage" id="stage-${i}"><h2>${btn('stage:'+i,`<span class="chev">${icon('next')}</span><span class="smcube">${cube(smCubes[i])}</span><span class="stageName">${stageTitles[i]}</span><span class="track"><i style="width:${n/arr.length*100}%"></i></span><span class="stageCount">${n}/${arr.length}</span>`,'stageBtn',`aria-expanded="${open}" aria-label="${stageTitles[i]}, ${n} of ${arr.length} from memory"`)}</h2>
+ ${open?`<div class="stageIntro"><p>${stageGoals[i]}</p>${btn('session:'+i,'Practice '+stages[i],'outline')}</div>
+ ${found.map(s=>skillRow(s)).join('')||(extra.length?'':'<p class="empty">No skills here match the filters.</p>')}
+ ${extra.length?`<div class="bonus">${btn('bonus:'+i,`<span class="chev">${icon('next')}</span><span>${i===0?'Optional Cross repairs · White up':'Optional combination · Dot'}</span><small>${known(bonusIn(i))}/${bonusIn(i).length} extra</small>`,'bonusBtn',`aria-expanded="${showExtra}"`)}
+ ${showExtra?`<p class="warn">${i===0?'First try turning U to line up the cross. Use a swap only with the white cross on top and exactly the two listed edges out of place. Other pieces can move. Turn the cube back to white down for F2L.':'Dot is Line followed by Elbow, so it is a bonus and does not count as a tenth algorithm.'}</p>${extra.map(s=>skillRow(s)).join('')}`:''}</div>`:''}`:''}</section>`
+}
+function skillRow(s){
+ const x=rec(s),open=opened===s.id,ds=variants(s),v=nextVariant(s);
+ const sub=[ds.length>1?ds.length+' setups':'',due(s)&&x.level?'Review due':''].filter(Boolean).join(' · ');
+ return `<article class="skill" id="row-${s.id}"><div class="skillRow">
+ ${btn('expand:'+s.id,`<span class="chev">${icon('next',15)}</span><span class="thumb">${visual(s,ds[0],false)}</span><span>${s.name}${sub?`<small>${sub}</small>`:''}</span>${x.note?`<span title="Has a note">${icon('note',15)}</span>`:''}`,'nameBtn',`aria-expanded="${open}"`)}
+ <div class="rate" role="group" aria-label="Rating for ${s.name}">${labels.map((l,i)=>btn(`rate:${s.id}:${i}`,l,'l'+i,`aria-pressed="${x.level===i}"`)).join('')}</div>
+ ${btn('try:'+s.id+':'+v,'Try','outline tryRow',`aria-label="Try ${s.name}"`)}</div>${open?detail(s):''}</article>`
+}
+const note=(id,text)=>`<label class="note">My note<textarea maxlength="5000" data-note="${id}" placeholder="A cue or the moves you prefer">${esc(text)}</textarea></label>`;
+function detail(s){
+ const x=rec(s),ds=variants(s),v=shown[s.id]||0,d=ds[v],last=x.log.at(-1);
+ return `<div class="detail">${ds.length>1?`<div class="tabs" role="group" aria-label="Setups">${ds.map((_,i)=>btn('var:'+s.id+':'+i,'Setup '+(i+1),'',`aria-pressed="${i===v}"`)).join('')}</div>`:''}
+ <div class="lesson"><div class="figure">${visual(s,d)}</div><div class="lessonText"><p class="holding">Hold: <b>${hold(d)}</b></p>
+ <div class="cap">Setup from solved</div>${moves(d.setup)}<div class="cap">One solution</div>${solution(s,d)}
+ <p>${d.why}</p>${coach[s.id]?`<p>${esc(coach[s.id])}</p>`:''}${source(s,d)}</div></div>
+ <p class="facts">Previous rating: ${labels[x.before]||'none'} · Last practiced: ${last?shortDate(last.at):'not yet'} · Attempts: ${x.log.length} · Setups tried: ${new Set(x.log.map(l=>l.v)).size}/${ds.length} · Review: ${x.due===null?'not scheduled':due(s)?'due now':shortDate(x.due)}</p>
+ ${note(s.id,x.note)}
+ ${tipIds[s.id]?`<div class="related">Related tips ${tipIds[s.id].map(t=>btn('tip:'+t,tipById(t).topic,'text',`aria-label="${tipById(t).topic}, ${tipName(tipById(t))}"`)).join('')}</div>`:''}</div>`
+}
+const checkbox=t=>`<label class="cb"><input type="checkbox" data-tip="${t.id}" ${tipRec(t).done?'checked':''}> Practiced</label>`;
+const tipCount=()=>tips.filter(t=>tipRec(t).done).length+' of 17 practiced. Tips are separate from the 28 skills.';
+function readingList(){
+ return `<details class="panel reading"><summary>More Cross links from my notes</summary><div class="links">${[['Cross video 1','https://www.youtube.com/watch?v=h2iqBKN-g18'],['Cross video 4','https://www.youtube.com/watch?v=x93VB_v5ATM'],['Cross video 5','https://www.youtube.com/watch?v=sboeo7DM5PU&t=23s'],['r/Cubers discussion','https://www.reddit.com/r/Cubers/comments/wvptbt/hi_guys_im_trying_to_understand_solving_white/'],['Cross video 7','https://www.youtube.com/watch?v=In8QvCwfV-g&t=342s']].map(([t,u])=>link(u,t)).join('')}</div></details>`
+}
+function tipsPage(){
+ const b=whichTips==='B',next=tips.find(t=>!tipRec(t).done),pair=next?[next,...partners(next)]:[];
+ return `<div class="intro"><h1>Cross tips</h1><p id="tipCount">${tipCount()}</p></div>
+ ${next?`<section class="panel reading"><h2>Suggested next</h2><p>${next.action}</p><div class="tipTools">${btn('tip:'+next.id,'Try this tip','primary','id="tipNext"')}${pair.length>1?'<span>Overlaps with '+pair.slice(1).map(t=>btn('tip:'+t.id,tipName(t)+': '+t.topic,'text')).join(' ')+'</span>':''}</div></section>`:''}
+ <div class="tabs" role="group" aria-label="Tip group" style="margin-top:20px">${btn('tips:B','Beginner · 7','',`aria-pressed="${b}"`)}${btn('tips:T','Challenge · 10','',`aria-pressed="${!b}"`)}</div>
+ <section class="panel reading"><div class="row"><h2>${b?'Solving the Cross':'10 Must Know Cross Tips'}</h2>${b?link(R.beginnerCross,'Watch from 3:05'):link(R.crossTips,'Watch from 0:16')}</div>
+ <p>${b?'Look for white edges, build on the bottom and rotate the whole cube less over time. Use the last turns to spot an F2L pair.':'Plan the cross as one sequence and keep one orientation throughout. Move counts are a benchmark. You never need to hit one to pass.'}</p>
+ ${tips.filter(t=>t.id[0]===whichTips).map(t=>`<div class="tipRow"><h3>${t.id.slice(1)}. ${t.topic}</h3><p>${t.action}</p><div class="tipTools">${btn('tip:'+t.id,'Try this tip','outline',`aria-label="Try this tip: ${t.topic}"`)}${checkbox(t)}${link(jump(t.id[0],t.sec),'Video at '+timeLabel(t.sec))}</div><details><summary>My note${tipRec(t).note?' (saved)':''}</summary>${note(t.id,tipRec(t).note)}</details></div>`).join('')}</section>${readingList()}`
+}
+function resources(){
+ const card=(h,list)=>`<section class="panel reading"><h2>${h}</h2><div class="links">${list.map(([t,u])=>link(u,t)).join('')}</div></section>`;
+ return `<div class="intro"><h1>Resources</h1><p>The learning path follows the Beginner CFOP course by Cube Academy and CubeHead. The 28 goals are this notebook’s own breakdown of it.</p></div>
+ <div class="resourceGrid">${card('Course',[['Beginner CFOP',DB.course],['Sub-30 tips (in the course)',DB.course],['Extra help (in the course)',DB.course]])}${card('Optional first steps',[['First solve',R.firstSolve],['Notation',R.notation]])}
+ ${card('Cross videos by CubeHead',[['Solving the Cross · 3:05',R.beginnerCross],['10 Must Know Cross Tips · 0:16',R.crossTips],['Two edge swaps, white up',R.swaps]])}${card('Last layer',[['Two-look OLL',R.oll],['Two-look PLL',R.pll]])}
+ <section class="panel reading"><h2>Reading moves</h2><p>R, L, U, D, F and B turn the right, left, top, bottom, front and back faces clockwise, as if you were looking straight at that face. A mark like R' turns it the other way. R2 is a half-turn.</p><p>Lowercase r and f turn two layers together. M turns the middle slice in the same direction as L.</p></section>
+ <section class="panel reading"><h2>Reading the diagrams</h2><p>The last-layer maps look straight down with the front at the bottom. The thin strips are the side stickers. Y is yellow, dark is any other color, and stripes are pieces to ignore.</p><p>On PLL maps, F is green, R is orange, B is blue and L is red.</p></section></div>${readingList()}`
+}
+
+/* ---------- Dialogs ---------- */
+function popup(title,body,kind='',focus='#modalTitle'){
+ const key=modal.open&&kind==='editor'?focusKey(document.activeElement):'';
+ if(!modal.open)opener=focusKey(document.activeElement);
+ modal.className=kind;
+ modal.innerHTML=`<div class="modalHead"><h2 id="modalTitle" tabindex="-1">${esc(title)}</h2>${mini('close','x','Close')}</div><div class="modalContent">${body}</div>`;
+ if(!modal.open)modal.showModal();
+ modal.scrollTop=0;
+ if(!refocus(key,modal))modal.querySelector(focus).focus()
+}
+function closeModal(){
+ if(modal.classList.contains('editor')){draft=null;modal.close();quiz=null;showSlide();refocus(opener);return}
+ modal.close();quiz=null;incoming=null;
+ if(deck.hidden){render();if(!refocus(opener))refocus('#tryNext')}else refocus(opener)
+}
+function openTip(t){
+ popup(t.topic,`<p class="eyebrow">${tipName(t)}</p><p class="challenge">${t.action}</p>
+ <p>${t.id[0]==='B'?'Scramble the cube, hold it white down, and work on only this idea while you build one cross.':'Scramble the cube and plan the whole cross first. Then solve it in one orientation, working on only this idea.'}</p>
+ <div class="tipTools">${checkbox(t)}${link(jump(t.id[0],t.sec),'Video at '+timeLabel(t.sec))}</div>${note(t.id,tipRec(t).note)}
+ ${partners(t).length?`<div class="related">Overlaps with ${partners(t).map(o=>btn('tip:'+o.id,tipName(o)+': '+o.topic,'text')).join('')}</div>`:''}
+ <div class="actions">${btn('close','Done','primary')}</div>`)
+}
+function practiceMenu(){
+ const ready=core.filter(due).length,fresh=core.filter(s=>!due(s)&&rec(s).level===0).length;
+ popup('Practice',`<p>Up to five skills per session. You can stop at any time.</p>
+ <div class="actions" style="margin:12px 0 20px">${btn('session:all',ready||fresh?'Start next five':'Start optional review','primary')}<span>${ready} due · ${fresh} new</span></div>
+ <h3>One stage</h3><div class="choices">${stages.map((t,i)=>btn('session:'+i,`${t}<small>${known(coreIn(i))}/${coreIn(i).length} from memory</small>`,'outline')).join('')}</div>
+ <h3>Optional extras</h3><div class="choices">${btn('session:swap','Cross repairs<small>White up</small>','outline')}${btn('session:dot','Extra OLL pattern<small>Two algorithms in a row</small>','outline')}</div><p><small>To practice a single skill, use Try beside its name.</small></p>`)
+}
+
+/* ---------- Practice ---------- */
+let quiz=null;
+function startQuiz(queue){quiz={queue,round:0,ready:false,reveal:false,answers:[]};showQuiz()}
+function showQuiz(){
+ const {queue,round,ready,reveal,answers}=quiz;
+ const foot=`<div class="row quizFoot">${round<queue.length?btn('close','Stop here','text'):''}${round?btn('retry',icon('undo',15)+'Undo last rating','text'):''}<small id="quizSaved">${saveText()}</small></div>`;
+ if(round===queue.length){
+  const n=new Set(answers.map(a=>a.id)).size;
+  popup('Session done',`<p>You tried ${n} ${n===1?'skill':'skills'} in ${answers.length} ${answers.length===1?'attempt':'attempts'}. ${known(core)}/28 from memory.</p>
+  ${answers.map(a=>`<div class="row result"><b>${byId(a.id).name}</b><span><i class="dot r${a.level}"></i>${labels[a.level]}</span></div>`).join('')}
+  <div class="actions">${btn('close','Back to my notebook','primary')}${btn('session:all','Keep practicing','outline')}</div>${foot}`,'practice');return
+ }
+ const {id,v,retry}=queue[round],s=byId(id),d=variants(s)[v],setup=moves(d.setup),showSetup=!s.grid&&!ready&&!reveal;
+ popup(`${stages[stage(s)]} · Drill ${round+1} of ${queue.length}${retry?' · Second try':''}`,`<div class="quiz"><div class="figure">${visual(s,d)}</div><div>
+ <p class="challenge">${prompt(s)}</p>
+ <p class="holding">Start from a solved cube. Hold: <b>${hold(d)}</b></p>
+ ${showSetup?'<div class="cap">Setup from solved</div>'+setup:`<details><summary>Setup from solved</summary>${setup}</details>`}
+ ${reveal?'':`<div class="actions">${showSetup?btn('ready','I’m ready','primary')+btn('reveal','Reveal','text'):btn('reveal','Reveal','primary')}</div>`}</div></div>
+ ${reveal?`<div class="answer"><h3 id="answerTitle" tabindex="-1">${s.name}</h3><p>${d.why}</p><div class="cap">One solution</div>${solution(s,d)}
+ <p class="check"><b>Check your cube</b>${selfCheck(s)}</p>
+ <p>Any solution that gets there counts. These moves undo this exact setup. On a real scramble, expect them to finish only this step.</p>
+ ${coach[id]?`<p>${esc(coach[id])}</p>`:''}${rec(s).note?`<div class="cap">My note</div><p class="myNote">${esc(rec(s).note)}</p>`:''}${source(s,d)}
+ <h3 style="margin-top:14px">How did it go?</h3><div class="grade">${labels.map((l,i)=>btn('grade:'+i,`<span>${l}</span><small>${[retry?'next session':'again this session','tomorrow','in 2 days','in 7 days'][i]}</small>`,'outline')).join('')}</div></div>`:''}${foot}`,'practice',reveal?'#answerTitle':'#modalTitle')
+}
+function grade(level){
+ const q=quiz,{id,v,retry}=q.queue[q.round];rate(byId(id),level,v);
+ const again=level===0&&!retry;if(again)q.queue.push({id,v,retry:true});
+ q.answers.push({id,level,before:undo.x,again});q.round++;q.ready=q.reveal=false;showQuiz()
+}
+function retryLast(){
+ const a=quiz.answers.pop();if(!a)return;
+ state.skills[a.id]=a.before;if(a.again)quiz.queue.pop();
+ quiz.round--;quiz.ready=quiz.reveal=true;undo=null;save();showQuiz()
+}
+
+/* ---------- Backup ---------- */
+let incoming=null;
+function download(name,text){
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type:'application/json'}));
+ a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)
+}
+function tally(d){
+ const a=Object.values(d.skills),t=Object.values(d.tips);
+ return [['From memory',a.filter(x=>x.level===3).length],['Rated above New',a.filter(x=>x.level>0).length],['Attempts',a.reduce((n,x)=>n+x.log.length,0)],['Review dates',a.filter(x=>x.due!==null).length],['Notes',[...a,...t].filter(x=>x.note).length],['Tips practiced',t.filter(x=>x.done).length]]
+}
+function backup(){
+ popup('Backup',`<p><b>${saveText()}.</b> Other devices and browsers start empty. To move your progress, export it here and import the file there.</p>
+ <div class="actions">${btn('export','Export JSON','primary')}${btn('import','Import JSON','outline')}</div>
+ ${unreadable!==null?`<h3 style="margin-top:22px">Unreadable progress</h3><p>The data saved here is damaged or from another version. Download it before you start over.</p><div class="actions">${btn('exportBad','Download it','outline')}${btn('startOver','Start over','outline')}</div>`:''}
+ <p style="margin-top:18px"><small>The file holds your ratings, attempts, review dates, notes and tip activity. Keep it out of the public repository. Slide menu changes are not included.</small></p>`)
+}
+$('#upload').onchange=async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{
+  check(f.size<10000000);const d=validate(JSON.parse(await f.text()));incoming=d;
+  const now=tally(state),then=tally(d);
+  popup('Replace your progress?',`<table class="compare"><thead><tr><th scope="col">Compare</th><th scope="col">Now</th><th scope="col">Backup</th></tr></thead><tbody>${then.map(([t,n],i)=>`<tr><th scope="row">${t}</th><td>${now[i][1]}</td><td>${n}</td></tr>`).join('')}</tbody></table>
+  <p>This replaces everything in the Now column. It cannot be undone, so export first if you want to keep it.</p><div class="actions">${btn('restore','Replace my progress','primary')}${btn('close','Cancel','outline')}</div>`)
+ }catch{incoming=null;popup('That file was not imported','<p>It is not a valid CFOP Notebook backup. Your progress has not changed.</p><div class="actions">'+btn('backup','Back to Backup','outline')+'</div>')}
+};
+
+/* ---------- Study deck ---------- */
+const deck=$('#deck'),stageEl=$('#stage');
+const catalog=skills.flatMap(s=>variants(s).map((d,i,ds)=>({id:s.id+'_'+i,s,d,title:s.name+(ds.length>1?' · '+(i+1):'')}))).concat(tips.map(t=>({id:t.id,t,title:t.topic})));
+const lookup=id=>catalog.find(o=>o.id===id);
+let prefs={select:false,items:catalog.map(o=>({id:o.id,title:o.title,on:true}))},draft=null,pos=0,preview='',dirty=false,moving=null;
+const visible=p=>p.items.filter(o=>!o.deleted&&(!p.select||o.on));
+try{const p=JSON.parse(localStorage.getItem(deckKey));if(p&&visible(p).length&&p.items.every(x=>lookup(x.id)||String(x.id).startsWith('note-')))prefs=p}catch{}
+const behind=on=>['#header','#subnav','#main','#foot'].forEach(q=>$(q).inert=on);
+function fit(){stageEl.style.transform='translate(-50%,-50%) scale('+Math.min(innerWidth/1920,(document.fullscreenElement?innerHeight:innerHeight-68)/1080)+')'}
+function enterDeck(){deck.hidden=false;behind(true);showSlide();fit();$('#bar button').focus({preventScroll:true})}
+function exitDeck(){
+ if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
+ deck.hidden=true;behind(false);stageEl.innerHTML='';
+ if(location.hash==='#slides')try{history.replaceState(null,'','#'+page)}catch{location.hash=page}
+ refocus('#nav-slides')
+}
+function showSlide(target=pos){
+ const p=draft||prefs,slides=visible(p);if(!slides.length)return;
+ const k=Math.min(Math.max(0,Math.trunc(target)||0),slides.length-1);if(!draft)pos=k;
+ const key=$('#bar').contains(document.activeElement)?focusKey(document.activeElement):'';
+ const item=(draft&&p.items.find(o=>o.id===preview&&!o.deleted))||slides[k],data=lookup(item.id);
+ let html,kind;
+ if(data?.s){
+  const {s,d}=data;kind='lessonSlide';
+  html=`<section class="story"><div class="slCap">${stageTitles[stage(s)]}${s.bonus?' · Optional':''}</div><div class="slText"><h1>${esc(item.title)}</h1><p>${d.why}</p><div class="slLabel">Setup from solved</div>${moves(d.setup)}<div class="slLabel">One solution</div>${solution(s,d)}</div><div class="slLink">${source(s,d)}</div></section><div class="artside"><div class="slArt">${visual(s,d)}</div><div class="slHold">${hold(d)}</div></div>`
+ }else if(data?.t){
+  const t=data.t;kind='tipSlide'+(t.id[0]==='T'?' advanced':'');
+  html=`<div class="slCap">Cross tips · ${t.id[0]==='B'?'Beginner':'Challenge'}</div><div class="slText"><h1>${esc(item.title)}</h1><p>${t.action}</p></div><div class="bigNo" aria-hidden="true">${t.id.slice(1)}</div><div class="slLink">${link(jump(t.id[0],t.sec),'Video at '+timeLabel(t.sec))}</div>`
+ }else{
+  kind='memo';html=`<div style="top:${+item.y||0}%;left:${+item.x||0}%;color:${/^#[a-f0-9]{6}$/i.test(item.color)?item.color:'#ffffff'};font-size:${+item.size||78}px">${esc(item.body)}</div>`
+ }
+ stageEl.innerHTML=`<section class="slide ${kind}" data-slide-id="${esc(item.id)}">${html}</section>`;
+ $('#bar').innerHTML=`${btn('exitDeck',icon('back')+'Notebook','closeDeck')}<div class="turn">${mini('prev','left','Previous slide')}<input aria-label="Jump to slide" id="jump" type="number" min="1" max="${slides.length}" value="${k+1}"><span>/ ${slides.length}</span>${mini('next','right','Next slide')}</div><div class="deckTools">${btn('edit','Menu','mini','aria-label="Slide menu (E)" title="Slide menu (E)"')}${btn('help','?','mini','aria-label="Keyboard shortcuts" title="Keyboard shortcuts"')}${mini('fullscreen','full','Fullscreen (F)')}</div>`;
+ $('#bar [data-a=prev]').disabled=k===0;$('#bar [data-a=next]').disabled=k===slides.length-1;
+ if(key&&!modal.open){refocus(key);if(document.activeElement===document.body)refocus('#bar .closeDeck')}
+}
+async function fullscreen(){try{document.fullscreenElement?await document.exitFullscreen():await deck.requestFullscreen()}catch{popup('Fullscreen is unavailable','<p>This browser does not allow it here. The slides still work in the window.</p>')}}
+function help(){popup('Slide shortcuts','<p><b>← →</b> or <b>Page Up, Page Down</b>: change slide</p><p><b>Space, Backspace</b>: forward, back</p><p><b>Home, End</b>: first, last</p><p><b>E</b>: slide menu · <b>F</b>: fullscreen · <b>Esc</b>: leave</p><p>Type a number in the bottom bar to jump. Tap the left or right half of a slide to move.</p>')}
+function editDeck(){draft=structuredClone(prefs);preview=visible(draft)[pos].id;dirty=false;menu();$('#editRows .viewing')?.scrollIntoView({block:'nearest'})}
+function markChange(){dirty=true;$('#menuState').textContent='Unsaved changes'}
+function menu(){
+ const y=$('#editRows')?.scrollTop||0;
+ popup('Slide menu',`<div class="tabs">${btn('mode:all','All','',`aria-pressed="${!draft.select}"`)}${btn('mode:selection','Selection','',`aria-pressed="${draft.select}"`)}${btn('addSlide','+ Slide')}${btn('saveSlides','Save','','id="saveSlides"')}</div><div id="menuState">${dirty?'Unsaved changes':'No unsaved changes'} · ${visible(draft).length} visible · Closing discards unsaved changes</div>
+ <div id="editRows">${draft.items.map((o,i)=>`<div class="editItem ${preview===o.id?'viewing':''}" data-item="${i}"><div class="slideRow">${btn('preview:'+i,String(i+1),'mini',`aria-label="Preview slide ${i+1}"`)}
+ ${o.deleted?`<s>${esc(o.title)}</s>${btn('restoreSlide:'+i,'Restore','text')}`:`<input type="checkbox" data-field="on" aria-label="Include slide ${i+1} in selection" ${o.on?'checked':''}><input aria-label="Slide ${i+1} title" value="${esc(o.title)}" maxlength="50" data-field="title">${mini('removeSlide:'+i,'trash','Remove slide '+(i+1))}`}</div>
+ ${!lookup(o.id)&&!o.deleted?`<div class="memoOptions"><textarea data-field="body" aria-label="Slide text" maxlength="500">${esc(o.body)}</textarea><div class="tabs"><span class="grip" draggable="true" title="Drag to reorder">⠿</span>${btn('moveUp:'+i,'↑','','aria-label="Move up"')}${btn('moveDown:'+i,'↓','','aria-label="Move down"')}<input type="color" value="${esc(o.color)}" data-field="color" aria-label="Text color">${['x','y','size'].map(n=>`<label>${n}<input type="number" min="${n==='size'?12:0}" max="${n==='size'?240:100}" data-field="${n}" value="${+o[n]}"></label>`).join('')}</div></div>`:''}</div>`).join('')}</div>`,'editor');
+ $('#editRows').scrollTop=y
+}
+function keepsOne(){if(visible(draft).length)return true;$('#menuState').textContent='Keep at least one slide visible.';return false}
+function editField(el){
+ const o=draft.items[+el.closest('[data-item]').dataset.item],n=el.dataset.field,old=o[n];
+ o[n]=n==='on'?el.checked:el.type==='number'?Math.min(+el.max,Math.max(+el.min,+el.value)):el.value;
+ if(!keepsOne()){o[n]=old;el.checked=old;return}
+ preview=o.id;markChange();showSlide()
+}
+function moveSlide(i,to){if(lookup(draft.items[i].id))return;const [o]=draft.items.splice(i,1);draft.items.splice(Math.max(0,to),0,o);preview=o.id;markChange();menu();showSlide()}
+function deckCommand(a,p){
+ const i=+p,o=draft?.items[i];
+ switch(a){
+ case 'prev':showSlide(pos-1);break;
+ case 'next':showSlide(pos+1);break;
+ case 'exitDeck':exitDeck();break;
+ case 'fullscreen':fullscreen();break;
+ case 'help':help();break;
+ case 'edit':editDeck();break;
+ case 'preview':if(!o.deleted){preview=o.id;all('.viewing').forEach(e=>e.classList.remove('viewing'));$('#editRows [data-item="'+i+'"]').classList.add('viewing');showSlide()}break;
+ case 'mode':draft.select=p==='selection';if(!keepsOne()){draft.select=false;return}markChange();menu();showSlide();break;
+ case 'removeSlide':case 'restoreSlide':o.deleted=a==='removeSlide';if(!keepsOne()){o.deleted=false;return}markChange();menu();showSlide();break;
+ case 'addSlide':preview='note-'+Date.now();draft.items.splice(pos+1,0,{id:preview,title:'Practice note',on:true,x:10,y:35,size:78,color:'#ffffff',body:'My practice note'});markChange();menu();showSlide();$('#editRows .viewing textarea').select();break;
+ case 'moveUp':moveSlide(i,i-1);break;
+ case 'moveDown':moveSlide(i,i+1);break;
+ case 'saveSlides':
+  if(!keepsOne())return;
+  prefs=structuredClone(draft);pos=Math.max(0,visible(prefs).findIndex(x=>x.id===preview));
+  try{localStorage.setItem(deckKey,JSON.stringify(prefs));dirty=false;menu()}catch{$('#menuState').textContent='Applied until you close this page. This browser is not saving changes.'}
+  showSlide()
+ }
+}
+modal.addEventListener('dragstart',e=>{if(!e.target.matches?.('.grip'))return;moving=+e.target.closest('[data-item]').dataset.item;e.dataTransfer.setData('text/plain',String(moving))});
+modal.addEventListener('dragover',e=>{if(moving!==null)e.preventDefault()});
+modal.addEventListener('drop',e=>{if(moving===null)return;e.preventDefault();const to=e.target.closest('[data-item]');if(to)moveSlide(moving,+to.dataset.item);moving=null});
+modal.addEventListener('dragend',()=>moving=null);
+addEventListener('resize',fit);document.addEventListener('fullscreenchange',fit);
+document.addEventListener('keydown',e=>{
+ if(deck.hidden||modal.open||e.ctrlKey||e.metaKey||e.altKey)return;
+ const k=e.key.toLowerCase();
+ if(e.target.id==='jump'){if(k==='enter'){const n=+e.target.value-1;e.preventDefault();refocus('#bar .closeDeck');showSlide(n)}if(k!=='escape')return}
+ const fn={arrowright:()=>showSlide(pos+1),arrowdown:()=>showSlide(pos+1),pagedown:()=>showSlide(pos+1),' ':()=>showSlide(pos+1),arrowleft:()=>showSlide(pos-1),arrowup:()=>showSlide(pos-1),pageup:()=>showSlide(pos-1),backspace:()=>showSlide(pos-1),home:()=>showSlide(0),end:()=>showSlide(visible(prefs).length-1),f:fullscreen,e:editDeck,'?':help,escape:exitDeck}[k];
+ if(fn){e.preventDefault();fn()}
+});
+stageEl.addEventListener('click',e=>{if(!e.target.closest('a')&&!draft)showSlide(pos+(e.clientX<innerWidth/2?-1:1))});
+
+/* ---------- Events ---------- */
+function route(){
+ if(modal.open){modal.close();quiz=draft=incoming=null}
+ const h=location.hash.slice(1);
+ if(h==='slides'){render();enterDeck();return}
+ if(!deck.hidden)exitDeck();
+ const next=['home','resources','tips'].includes(h)?h:'home',moved=next!==page;page=next;render();if(moved)scrollTo(0,0)
+}
+addEventListener('hashchange',route);
+modal.addEventListener('cancel',e=>{if(e.target!==modal)return;e.preventDefault();closeModal()});
+document.addEventListener('input',e=>{
+ const el=e.target,id=el.dataset.note;
+ if(id){
+  if(byId(id))(state.skills[id]??=blank()).note=el.value;else(state.tips[id]??={done:false,note:''}).note=el.value;
+  save()
+ }
+ if(el.dataset.field)editField(el)
+});
+document.addEventListener('change',e=>{
+ const el=e.target,{filter,tip}=el.dataset;
+ if(filter){
+  filters[filter]=el.value;openStages=new Set(filtering()?[0,1,2,3].filter(i=>[...coreIn(i),...bonusIn(i)].some(matches)):[0]);
+  openBonus=new Set(filters.level==='all'&&filters.due==='all'?[]:[0,2]);render()
+ }
+ if(tip){(state.tips[tip]??={done:false,note:''}).done=el.checked;save();if($('#tipCount'))$('#tipCount').textContent=tipCount();all(`[data-tip="${tip}"]`).forEach(b=>b.checked=el.checked)}
+ if(el.id==='jump')showSlide(+el.value-1)
+});
+document.addEventListener('click',e=>{
+ const el=e.target.closest('button[data-a]');if(!el)return;
+ const [a,p,v]=el.dataset.a.split(':');
+ switch(a){
+ case 'home':if(page==='home')scrollTo(0,0);else location.hash='home';break;
+ case 'practice':practiceMenu();break;
+ case 'stage':openStages.has(+p)?openStages.delete(+p):openStages.add(+p);render();break;
+ case 'bonus':openBonus.has(+p)?openBonus.delete(+p):openBonus.add(+p);render();break;
+ case 'expand':opened=opened===p?'':p;render();break;
+ case 'var':shown[p]=+v;render();break;
+ case 'clear':for(const k in filters)filters[k]='all';openStages=new Set([0]);openBonus.clear();render();refocus('#f-stage');break;
+ case 'rate':{
+  const s=byId(p),x=rec(s);if(x.level===+v&&(x.level===0||!due(s)))break;
+  rate(s,+v);render();toast(s.name+': '+labels[v],btn('undo','Undo'));break}
+ case 'undo':revert();if(document.activeElement===document.body)refocus('#tryNext');break;
+ case 'session':startQuiz(sessionFor(p));break;
+ case 'try':startQuiz([{id:p,v:+v}]);break;
+ case 'ready':quiz.ready=true;showQuiz();break;
+ case 'reveal':quiz.ready=quiz.reveal=true;showQuiz();break;
+ case 'grade':grade(+p);break;
+ case 'retry':retryLast();break;
+ case 'close':closeModal();break;
+ case 'tips':whichTips=p;render();break;
+ case 'tip':openTip(tipById(p));break;
+ case 'backup':backup();break;
+ case 'export':download('cfop-backup-'+new Date().toLocaleDateString('sv')+'.json',JSON.stringify(state,null,2));break;
+ case 'exportBad':download('cfop-unreadable.json',unreadable);break;
+ case 'startOver':popup('Start over?','<p>This deletes the unreadable progress saved in this browser and keeps what you have entered since opening this page. It cannot be undone.</p><div class="actions">'+btn('startOverYes','Delete and start over','primary')+btn('backup','Cancel','outline')+'</div>');break;
+ case 'startOverYes':unreadable=null;save();closeModal();break;
+ case 'import':$('#upload').click();break;
+ case 'restore':if(incoming){state=incoming;unreadable=null;undo=null;save();closeModal();toast(canSave?'Backup restored':'Backup restored for now, but this browser is not saving')}break;
+ default:deckCommand(a,p)
+ }
+});
+route();
+</script>
+</body>
+</html>
