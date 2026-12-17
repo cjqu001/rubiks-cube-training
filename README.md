@@ -1,8 +1,16 @@
 # My CFOP Notebook
 
+**[Open the training app](https://cjqu001.github.io/rubiks-cube-training/)** — works in a mobile or desktop web browser.
+
 A one-page tracker for learning beginner CFOP on a 3×3 cube. It shows what you can do from memory and what to try next. Everything is in `index.html`: no server, sign-in, tracking or build step.
 
-## Preview
+## Use on iPhone
+
+1. Open [My CFOP Notebook](https://cjqu001.github.io/rubiks-cube-training/) in Safari.
+2. Tap **Share → Add to Home Screen** to create a shortcut (optional).
+3. Open the shortcut to practice. Your progress is saved in the browser; use **Backup → Export JSON** to move it between devices.
+
+## Local preview
 
 Open the file directly (PowerShell):
 
@@ -32,7 +40,7 @@ Keep backups out of this repository. `.gitignore` skips the default file names.
 2. In the repository, open **Settings → Pages**.
 3. Choose **Deploy from a branch**, then **main** and **/(root)**, then **Save**.
 
-The site appears at `https://<user>.github.io/<repo>/` after a short wait. See [GitHub's instructions](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
+This repository's live site is [https://cjqu001.github.io/rubiks-cube-training/](https://cjqu001.github.io/rubiks-cube-training/). Changes may take a short time to deploy. See [GitHub's instructions](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
 
 ## Tests
 
