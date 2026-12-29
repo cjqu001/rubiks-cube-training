@@ -6,9 +6,9 @@ A self-contained 3×3 CFOP training notebook and full algorithm reference. It sh
 
 ## Full algorithm library
 
-- [Algorithm library](https://cjqu001.github.io/rubiks-cube-training/#algorithms): 41 intuitive F2L cases, 57 OLL cases and 21 PLL cases. Browse case groups, search and open each card for its setup, solution, generated cube diagram and move-by-move walkthrough.
+- The homepage now opens the complete [F2L](https://cjqu001.github.io/rubiks-cube-training/#f2l) case sheet (41 cases). Switch to [OLL (57)](https://cjqu001.github.io/rubiks-cube-training/#oll) or [PLL (21)](https://cjqu001.github.io/rubiks-cube-training/#pll). Every sequence is printed below its diagram; group shortcuts jump to the matching cases. Select a case for its setup and interactive walkthrough.
 - [Turning guide](https://cjqu001.github.io/rubiks-cube-training/#notation): face turns, middle slices (M, E, S), wide turns, cube rotations, inverses and half turns, with before-and-after diagrams.
-- The original beginner skills, study slides, and browser-local progress are unchanged. The algorithm library is a separate reference.
+- The original [Skills tracker](https://cjqu001.github.io/rubiks-cube-training/#home), study slides, and browser-local progress are unchanged. The complete reference is now the default page.
 
 ## Use on iPhone
 

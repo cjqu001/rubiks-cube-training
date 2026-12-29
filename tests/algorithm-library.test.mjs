@@ -23,14 +23,16 @@ test("57 distinct OLL shapes up to rotation",()=>{
  const canonical=g=>{const k=[];for(let i=0;i<4;i++){k.push(g.flat().join(""));g=g[0].map((_,j)=>g.map(r=>r[j]).reverse())}return k.sort()[0]};
  assert.equal(new Set(cases.filter(c=>c.type==="OLL").map(c=>canonical(overhead(apply(solved(),c.setup)).map(r=>r.map(s=>s==="Y"||s==="_"?s:"-"))))).size,57);
 });
-test("case markup hides solutions until opening and guide covers all 18 turn types",async()=>{
- let page=win.CubeLibrary.render("algorithms");
- assert.equal((page.match(/data-alg-open=/g)||[]).length,41);
- assert.ok(!page.includes("Copy algorithm"));
- await handlers.click({target:{closest:()=>({dataset:{algType:"OLL"}})}});
- assert.equal((main.innerHTML.match(/data-alg-open=/g)||[]).length,57);
- await handlers.click({target:{closest:()=>({dataset:{algType:"PLL"}})}});
- assert.equal((main.innerHTML.match(/data-alg-open=/g)||[]).length,21);
+test("every algorithm is printed in the case grid and clicking opens the walkthrough",async()=>{
+ for(const [route,count] of [["f2l",41],["oll",57],["pll",21]]){
+  const page=win.CubeLibrary.render(route);
+  assert.equal((page.match(/data-alg-open=/g)||[]).length,count);
+  assert.equal((page.match(/class="alg-inline-sequence"/g)||[]).length,cases.filter(c=>c.type===route.toUpperCase()).reduce((n,c)=>n+c.algorithms.length,0));
+  assert.match(page,new RegExp(route.toUpperCase()+" \\<span>\\("+count+"\\)"));
+  assert.ok(page.includes('data-alg-group='));
+  assert.ok(!page.includes("Copy algorithm"));
+ }
+ let page;
  await handlers.click({target:{closest:()=>({dataset:{algOpen:"pll-01"}})}});
  assert.equal(dialog.open,true);assert.match(dialog.innerHTML,/Copy algorithm/);assert.match(dialog.innerHTML,/Permutation to solve/);
  await handlers.click({target:{closest:()=>({dataset:{algStep:"1"}})}});

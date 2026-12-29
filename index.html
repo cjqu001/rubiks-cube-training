@@ -338,6 +338,58 @@ body:has(dialog[open]),body:has(#deck:not([hidden])){overflow:hidden}
 }
 @media(max-width:380px){.alg-guide-grid{grid-template-columns:1fr}.alg-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+
+/* Readable case-sheet layout: full width, visible algorithms, one-click detail. */
+.stageLibrary{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:650;color:var(--ink)}
+.alg-reference{padding:25px 28px;background:#142132;--lib-bg:#142132;border-radius:18px}
+.alg-reference .alg-hero{align-items:center;padding:12px 0 25px;gap:35px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.alg-reference .alg-hero h1{font-size:clamp(34px,6vw,65px);letter-spacing:-.055em;margin:0 0 5px}
+.alg-reference .alg-hero h1 span{color:#74e3ca}
+.alg-hero-intro{font-size:14px;line-height:1.65}.alg-hero-intro a{font-weight:650;margin-top:6px;display:inline-block}
+.alg-jump{padding:26px 0 24px;border-bottom:1px solid var(--lib-line)}
+.alg-jump h2{text-align:center;margin-bottom:18px;font-size:19px}
+.alg-jump-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.alg-jump-group{display:flex;flex-direction:column;gap:7px;align-items:center;justify-content:center;background:#1c3045;border:1px solid #355168;border-radius:10px;padding:10px 9px 8px;width:108px;min-height:96px;line-height:1.2;color:#eaf2f9;text-align:center}
+.alg-jump-group:hover{border-color:#70e4cc;background:#274254}
+.alg-jump-group .alg-overhead{width:35px;gap:1.5px}
+.alg-jump-group .alg-isocube{width:40px;height:43px;overflow:visible;transform:scale(.40);transform-origin:top left;margin-bottom:1px}
+.alg-jump-group .alg-isocube .alg-cubeface{width:56px;height:56px}
+.alg-jump-group>span{font-size:11px;font-weight:650;max-width:100%;overflow-wrap:anywhere}
+.alg-reference .alg-controls{margin:23px 0 10px;align-items:center}
+.alg-reference .alg-controls h2{font-size:22px}
+.alg-reference .alg-case-section{scroll-margin-top:18px;margin-top:28px;margin-bottom:35px;border-top:1px solid #34495d;padding-top:22px}
+.alg-reference .alg-section-title{justify-content:center;margin-bottom:18px;gap:10px}
+.alg-reference .alg-section-title h2{font-size:23px}
+.alg-reference .alg-section-title span{font-size:11px;color:#a9becf}
+.alg-reference .alg-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.alg-reference .alg-card{background:#1b2e42;border:1px solid #3b5368;border-radius:12px;padding:10px 10px 14px;text-align:center;align-items:stretch;gap:7px;min-height:185px;justify-content:flex-start}
+.alg-reference .alg-card:hover{background:#233d51;box-shadow:0 3px 20px #0b172955;transform:translateY(-2px)}
+.alg-reference .alg-card-art{background:transparent;min-height:103px;padding:5px 0;align-items:center}
+.alg-reference .alg-overhead{width:74px;gap:2.5px}
+.alg-reference .alg-card-name{padding:2px 1px 0;min-height:auto;font-size:12px;font-weight:650;color:#afc5d5;display:flex;align-items:center;justify-content:center;gap:5px}
+.alg-reference .alg-card-name span:last-child{font-size:11px;color:#74e3ca}
+.alg-card-sequences{display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:flex-start;padding:3px 0}
+.alg-inline-sequence{font:600 14px/1.65 Consolas,ui-monospace,Menlo,monospace;text-align:center;color:#eff7fb;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:normal}
+.alg-or{font-size:11px;font-weight:500;color:#a5b7cb}
+.alg-reference .alg-jump-group .alg-overhead{width:35px;gap:1.5px}
+@media(max-width:900px){.alg-reference .alg-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}}
+@media(max-width:640px){
+ .alg-reference{padding:15px 12px}
+ .alg-reference .alg-hero{grid-template-columns:minmax(0,1fr);gap:11px;padding-bottom:14px}
+ .alg-reference .alg-hero h1{font-size:37px}
+ .alg-jump-group{width:83px;min-height:80px;padding:7px 4px;gap:5px}
+ .alg-jump-grid{gap:6px}
+ .alg-jump{padding:18px 0 15px}
+ .alg-reference .alg-controls{display:grid;grid-template-columns:1fr;gap:12px}
+ .alg-reference .alg-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .alg-reference .alg-card{padding:7px;min-height:160px;gap:5px}
+ .alg-reference .alg-card-art{min-height:81px}
+ .alg-reference .alg-card-art .alg-overhead{width:60px}
+ .alg-reference .alg-card-art .alg-isocube{transform:scale(.8);margin-block:-10px;flex-shrink:0}
+ .alg-inline-sequence{font-size:12px;line-height:1.55}
+ .alg-reference .alg-section-title h2{font-size:19px}
+}
+
 </style>
 </head>
 <body>
@@ -531,18 +583,22 @@ function faceColors(c,face){
 function net(c){
  return '<div class="alg-net" role="img" aria-label="Cube stickers in six-face net">'+['U','L','F','R','B','D'].map(f=>'<div class="alg-net-face net-'+f+'"><div class="alg-net-stickers">'+faceColors(c,f).map(tile).join('')+'</div><span>'+f+'</span></div>').join('')+'</div>';
 }
-function card(c){return '<button type="button" class="alg-card" data-alg-open="'+h(c.id)+'" aria-label="Open '+h(c.type+' '+c.name)+'"><div class="alg-card-art">'+(c.type==='F2L'?cubeMini(c.faces):overheadView(c))+'</div><div class="alg-card-name"><span>'+h(c.name)+'</span><span aria-hidden="true">↗</span></div></button>'}
+function caseArt(c){return c.type==='F2L'?cubeMini(c.faces):overheadView(c)}
+function card(c){
+ return '<button type="button" class="alg-card" data-alg-open="'+h(c.id)+'" aria-label="Open '+h(c.type+' '+c.name)+'"><div class="alg-card-art">'+caseArt(c)+'</div><div class="alg-card-name"><span>'+h(c.name)+'</span><span aria-hidden="true">↗</span></div><div class="alg-card-sequences">'+c.algorithms.map(a=>'<code class="alg-inline-sequence">'+h(a)+'</code>').join('<span class="alg-or">or</span>')+'</div></button>'
+}
 function matching(){
  const q=search.trim().toLowerCase();
- return cases.filter(c=>c.type===selected&&(!group||group===c.group)&&(!q||[c.type,c.group,c.name,c.id,...c.algorithms].join(' ').toLowerCase().includes(q)))
+ return cases.filter(c=>c.type===selected&&(!q||[c.type,c.group,c.name,c.id,...c.algorithms].join(' ').toLowerCase().includes(q)))
 }
+const groupId=g=>'alg-group-'+g.toLowerCase().replace(/[^a-z0-9]+/g,'-');
 function listMarkup(){
  const matches=matching(),groups=[...new Set(matches.map(c=>c.group))];
- return '<p class="alg-count" role="status">'+matches.length+' of '+cases.filter(c=>c.type===selected).length+' cases</p>'+ (groups.length?groups.map(g=>'<section class="alg-section"><div class="alg-section-title"><h2>'+h(g)+'</h2><span>'+matches.filter(c=>c.group===g).length+'</span></div><div class="alg-grid">'+matches.filter(c=>c.group===g).map(card).join('')+'</div></section>').join(''):'<p class="alg-empty">No matching cases. Try a different search.</p>');
+ return '<p class="alg-count" role="status">'+matches.length+' of '+cases.filter(c=>c.type===selected).length+' cases</p>'+ (groups.length?groups.map(g=>'<section class="alg-section alg-case-section" id="'+groupId(g)+'"><div class="alg-section-title"><h2>'+h(g)+'</h2><span>'+matches.filter(c=>c.group===g).length+' cases</span></div><div class="alg-grid">'+matches.filter(c=>c.group===g).map(card).join('')+'</div></section>').join(''):'<p class="alg-empty">No matching cases. Try a different search.</p>');
 }
 function library(){
- const groups=[...new Set(cases.filter(c=>c.type===selected).map(c=>c.group))];
- return '<div class="alg-shell"><div class="alg-hero"><div><p class="alg-kicker">CFOP REFERENCE</p><h1>Algorithm library</h1><p>Recognize the case first. Open a card for the solution, setup, and step-by-step cube view.</p></div><div class="alg-total"><strong>119</strong><span>practice cases</span></div></div><div class="alg-tabs" role="group" aria-label="Algorithm set">'+['F2L','OLL','PLL'].map(k=>'<button type="button" data-alg-type="'+k+'" aria-pressed="'+(k===selected)+'"><strong>'+k+'</strong><span>'+titles[k]+' · '+cases.filter(c=>c.type===k).length+'</span></button>').join('')+'</div><div class="alg-workspace"><aside class="alg-aside"><h2>Jump to</h2><button data-alg-group="" aria-pressed="'+(!group)+'">All groups</button>'+groups.map(g=>'<button data-alg-group="'+h(g)+'" aria-pressed="'+(group===g)+'">'+h(g)+'</button>').join('')+'<a href="#notation">Turning guide →</a></aside><div class="alg-content"><div class="alg-controls"><div><h2>'+selected+' · '+titles[selected]+'</h2><p>'+desc[selected]+'</p></div><label class="alg-search">Find a case<input id="alg-search" type="search" value="'+h(search)+'" placeholder="Case or move notation"></label></div><div id="alg-results">'+listMarkup()+'</div><p class="alg-credit">Move sequences referenced from <a href="'+refs[selected]+'" target="_blank" rel="noopener">Cube Academy '+selected+'</a>. The case illustrations are generated from the algorithms, not copied. Numbering within an OLL or F2L group is just this library’s order.</p></div></div></div>';
+ const groupCases=cases.filter(c=>c.type===selected),groups=[...new Set(groupCases.map(c=>c.group))];
+ return '<div class="alg-shell alg-reference"><div class="alg-hero"><div><h1>'+selected+' <span>('+groupCases.length+')</span></h1><p>'+h(titles[selected])+' · Full algorithm reference</p></div><div class="alg-hero-intro"><p>'+desc[selected]+' All algorithms are visible below. Select any case to open its interactive cube, setup and move-by-move walkthrough.</p><a href="#notation">Need help with notation? →</a></div></div><div class="alg-jump"><h2>Jump to a case group</h2><div class="alg-jump-grid">'+groups.map(g=>'<button type="button" data-alg-group="'+h(g)+'" class="alg-jump-group" aria-label="Jump to '+h(g)+'">'+caseArt(groupCases.find(c=>c.group===g))+'<span>'+h(g)+'</span></button>').join('')+'</div></div><div class="alg-controls"><div><h2>All '+selected+' cases</h2><p>Choose a diagram to study it in detail.</p></div><label class="alg-search">Find a case<input id="alg-search" type="search" value="'+h(search)+'" placeholder="Case or move notation"></label></div><div id="alg-results">'+listMarkup()+'</div><p class="alg-credit">Move sequences referenced from <a href="'+refs[selected]+'" target="_blank" rel="noopener">Cube Academy '+selected+'</a>. Case diagrams are generated from the moves. Within-group OLL and F2L numbering is this library’s order.</p></div>';
 }
 function getDialog(){
  if(!detailDialog){
@@ -570,14 +626,14 @@ function turnPanel(){
  return '<div class="alg-turning-panel"><div><p class="alg-kicker">SELECTED TURN</p><h2>'+h(t)+' · '+h(m[1])+'</h2><p>'+h(m[2])+'</p><div class="alg-choice"><button data-turn-suffix="" aria-pressed="'+(guideSuffix==='')+'">↻ Clockwise</button><button data-turn-suffix="prime" aria-pressed="'+(guideSuffix==="'")+'">↺ Inverse</button><button data-turn-suffix="2" aria-pressed="'+(guideSuffix==='2')+'">180° Double</button></div><p class="alg-turn-note">'+(guideSuffix==="'"?'Prime means a quarter-turn in the opposite direction.':guideSuffix==='2'?'A double turn is two quarter-turns; either direction reaches the same state.':'No suffix means one quarter-turn in the standard direction.')+'</p></div><div class="alg-turn-example"><div><strong>Before</strong>'+net(solved())+'</div><div class="alg-turn-arrow" aria-hidden="true">→</div><div><strong>After '+h(t)+'</strong>'+net(c)+'</div></div></div>';
 }
 function notation(){
- return '<div class="alg-shell"><div class="alg-hero"><div><p class="alg-kicker">MOVE NOTATION</p><h1>Turning guide</h1><p>Learn each turn, its inverse, and its double. Select a move to see how the stickers change.</p></div></div><div class="alg-notation-primer"><div><b>R</b><span>Quarter turn</span></div><div><b>R\'</b><span>Inverse quarter turn</span></div><div><b>R2</b><span>Half turn</span></div><p>Clockwise is judged while looking directly at the named face. A prime (\') reverses the move. The notation R3 means R\', and R2\' is the same as R2.</p></div><div id="alg-turn-panel">'+turnPanel()+'</div>'+guideGroups.map(([g,rows])=>'<section class="alg-section"><div class="alg-section-title"><h2>'+h(g)+'</h2></div><div class="alg-guide-grid">'+rows.map(([m,n,d])=>'<article class="alg-guide-card"><h3>'+h(m)+' <span>'+h(n)+'</span></h3><p>'+h(d)+'</p><div class="alg-choice">'+['','','2'].map((_,i)=>{const suf=i===1?"'":i===2?'2':'';return '<button data-turn="'+m+'" data-suffix="'+(i===1?'prime':suf)+'" aria-pressed="'+(guideMove===m&&guideSuffix===suf)+'">'+h(m+suf)+'</button>'}).join('')+'</div></article>').join('')+'</div></section>').join('')+'<p class="alg-credit">Additional notation reference: <a href="https://www.cube.academy/cube-notation" target="_blank" rel="noopener">Cube Academy</a>.</p><a class="alg-source" href="#algorithms">Return to algorithms →</a></div>';
+ return '<div class="alg-shell"><div class="alg-hero"><div><p class="alg-kicker">MOVE NOTATION</p><h1>Turning guide</h1><p>Learn each turn, its inverse, and its double. Select a move to see how the stickers change.</p></div></div><div class="alg-notation-primer"><div><b>R</b><span>Quarter turn</span></div><div><b>R\'</b><span>Inverse quarter turn</span></div><div><b>R2</b><span>Half turn</span></div><p>Clockwise is judged while looking directly at the named face. A prime (\') reverses the move. The notation R3 means R\', and R2\' is the same as R2.</p></div><div id="alg-turn-panel">'+turnPanel()+'</div>'+guideGroups.map(([g,rows])=>'<section class="alg-section"><div class="alg-section-title"><h2>'+h(g)+'</h2></div><div class="alg-guide-grid">'+rows.map(([m,n,d])=>'<article class="alg-guide-card"><h3>'+h(m)+' <span>'+h(n)+'</span></h3><p>'+h(d)+'</p><div class="alg-choice">'+['','','2'].map((_,i)=>{const suf=i===1?"'":i===2?'2':'';return '<button data-turn="'+m+'" data-suffix="'+(i===1?'prime':suf)+'" aria-pressed="'+(guideMove===m&&guideSuffix===suf)+'">'+h(m+suf)+'</button>'}).join('')+'</div></article>').join('')+'</div></section>').join('')+'<p class="alg-credit">Additional notation reference: <a href="https://www.cube.academy/cube-notation" target="_blank" rel="noopener">Cube Academy</a>.</p><a class="alg-source" href="#f2l">Return to algorithms →</a></div>';
 }
 function refreshTurn(){const el=$('#alg-turn-panel');if(el)el.innerHTML=turnPanel();document.querySelectorAll('[data-turn]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.turn===guideMove&&(b.dataset.suffix==='prime'?"'":b.dataset.suffix)===guideSuffix)))}
 document.addEventListener('input',e=>{if(e.target.id==='alg-search'){search=e.target.value;$('#alg-results').innerHTML=listMarkup()}});
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button,a');if(!b)return;
- if('algType' in b.dataset){selected=b.dataset.algType;search=group='';$('#main').innerHTML=library();return}
- if('algGroup' in b.dataset){group=b.dataset.algGroup;$('#main').innerHTML=library();$('#alg-results').scrollIntoView({block:'nearest'});return}
+ if('algType' in b.dataset){location.hash=b.dataset.algType.toLowerCase();return}
+ if('algGroup' in b.dataset){if(search){search='';$('#alg-search').value='';$('#alg-results').innerHTML=listMarkup()}document.getElementById(groupId(b.dataset.algGroup))?.scrollIntoView({block:'start',behavior:'smooth'});return}
  if('algOpen' in b.dataset){showDetail(b.dataset.algOpen);return}
  if('algClose' in b.dataset){getDialog().close();return}
  if('algStep' in b.dataset){step=Math.max(0,Math.min(buttons(active.algorithms[variant]).length,step+Number(b.dataset.algStep)));detail();return}
@@ -587,7 +643,7 @@ document.addEventListener('click',async e=>{
  if('turn' in b.dataset){guideMove=b.dataset.turn;guideSuffix=b.dataset.suffix==='prime'?"'":b.dataset.suffix;refreshTurn();$('#alg-turn-panel').scrollIntoView({block:'nearest',behavior:'smooth'});return}
  if('turnSuffix' in b.dataset){guideSuffix=b.dataset.turnSuffix==='prime'?"'":b.dataset.turnSuffix;refreshTurn();return}
 });
-window.CubeLibrary={render:page=>page==='notation'?notation():library()};
+window.CubeLibrary={render(page){if(page==='notation')return notation();const next=['f2l','oll','pll'].includes(page)?page.toUpperCase():selected;if(next!==selected){search='';selected=next}return library()}};
 })();
 
 </script>
@@ -776,7 +832,7 @@ function revert(){
 }
 
 /* ---------- Pages ---------- */
-let page='home',openStages=new Set([0]),openBonus=new Set(),opened='',shown={},whichTips='B',opener='';
+let page='f2l',openStages=new Set([0]),openBonus=new Set(),opened='',shown={},whichTips='B',opener='';
 const filters={stage:'all',level:'all',due:'all'},filtering=()=>Object.values(filters).some(v=>v!=='all');
 const modal=$('#modal'),main=$('#main');
 const focusKey=el=>!el||el===document.body?'':el.id?'#'+el.id:el.dataset.a?`[data-a="${el.dataset.a}"]`:el.dataset.tip?`[data-tip="${el.dataset.tip}"]`:'';
@@ -788,16 +844,16 @@ function toast(text,action=''){
 }
 function render(){
  const key=modal.open?'':focusKey(document.activeElement);
- $('#header').innerHTML=btn('home',`<span class="logo">${cube('XXXXZZZZXXXX')}</span>My CFOP Notebook`,'brand')+btn('practice','Practice','outline','id="practiceBtn"')+btn('backup','Backup','outline','id="backupBtn"');
- $('#subnav').innerHTML=[['home','Skills'],['algorithms','Algorithms'],['notation','Turning guide'],['tips','Cross tips'],['slides','Study slides'],['resources','Resources']].map(([p,t])=>`<a id="nav-${p}" href="#${p}" ${page===p?'aria-current="page"':''}>${t}</a>`).join('');
- main.innerHTML=page==='algorithms'||page==='notation'?CubeLibrary.render(page):page==='tips'?tipsPage():page==='resources'?resources():home();
+ $('#header').innerHTML=btn('library',`<span class="logo">${cube('XXXXZZZZXXXX')}</span>CFOP Training`,'brand')+btn('practice','Practice','outline','id="practiceBtn"')+btn('backup','Backup','outline','id="backupBtn"');
+ $('#subnav').innerHTML=[['f2l','F2L · 41'],['oll','OLL · 57'],['pll','PLL · 21'],['notation','Turning guide'],['home','Skills tracker'],['tips','Cross tips'],['slides','Study slides'],['resources','Resources']].map(([p,t])=>`<a id="nav-${p}" href="#${p}" ${page===p?'aria-current="page"':''}>${t}</a>`).join('');
+ main.innerHTML=['algorithms','f2l','oll','pll','notation'].includes(page)?CubeLibrary.render(page):page==='tips'?tipsPage():page==='resources'?resources():home();
  showSaved();refocus(key)
 }
 function home(){
  const s=order(core)[0],v=nextVariant(s),d=variants(s)[v],n=known(core);
  const select=(id,label,opts)=>`<label>${label}<select id="f-${id}" data-filter="${id}">${opts.map(([val,t])=>`<option value="${val}" ${filters[id]===String(val)?'selected':''}>${t}</option>`).join('')}</select></label>`;
  return `<section class="panel next" aria-labelledby="nextTitle"><div><div class="eyebrow">Next drill · ${stages[stage(s)]}</div><h1 id="nextTitle">${prompt(s)}</h1><p class="why">${reason(s)}</p>
-  <div class="actions">${btn('try:'+s.id+':'+v,'Try it','primary','id="tryNext"')}<a class="ext" href="#algorithms">Browse all 119 algorithms →</a></div></div><div class="nextArt">${visual(s,d)}</div></section>
+  <div class="actions">${btn('try:'+s.id+':'+v,'Try it','primary','id="tryNext"')}<a class="ext" href="#f2l">Browse all 119 algorithms →</a></div></div><div class="nextArt">${visual(s,d)}</div></section>
  <div class="overall"><b>${n}/28 from memory</b><span class="track" role="progressbar" aria-label="Core skills from memory" aria-valuemin="0" aria-valuemax="28" aria-valuenow="${n}"><i style="width:${n/28*100}%"></i></span>${undo?btn('undo',icon('undo',16)+'Undo last rating','text','id="undoBtn"'):''}</div>
  <ul class="legend" aria-label="What the ratings mean">${labels.map((l,i)=>`<li><b><i class="dot r${i}"></i>${l}</b>${levels[i]}</li>`).join('')}</ul>
  <div class="filters">${select('stage','Stage',[['all','All'],...stages.map((t,i)=>[i,t])])}${select('level','Status',[['all','All'],...labels.map((t,i)=>[i,t])])}${select('due','Review date',[['all','Any'],['now','Due now'],['week','Next 7 days'],['none','Not scheduled']])}${filtering()?btn('clear','Clear filters','text'):''}</div>
@@ -811,7 +867,7 @@ function matches(s){
 function stageSection(i){
  const arr=coreIn(i),n=known(arr),open=openStages.has(i),found=arr.filter(matches),extra=bonusIn(i).filter(matches),showExtra=openBonus.has(i);
  return `<section class="panel stage" id="stage-${i}"><h2>${btn('stage:'+i,`<span class="chev">${icon('next')}</span><span class="smcube">${cube(smCubes[i])}</span><span class="stageName">${stageTitles[i]}</span><span class="track"><i style="width:${n/arr.length*100}%"></i></span><span class="stageCount">${n}/${arr.length}</span>`,'stageBtn',`aria-expanded="${open}" aria-label="${stageTitles[i]}, ${n} of ${arr.length} from memory"`)}</h2>
- ${open?`<div class="stageIntro"><p>${stageGoals[i]}</p>${btn('session:'+i,'Practice '+stages[i],'outline')}</div>
+ ${open?`<div class="stageIntro"><p>${stageGoals[i]}</p>${i>0?`<a class="outline stageLibrary" href="#${stages[i].toLowerCase()}">View all ${[0,41,57,21][i]} ${stages[i]} algorithms</a>`:''}${btn('session:'+i,'Practice '+stages[i],'outline')}</div>
  ${found.map(s=>skillRow(s)).join('')||(extra.length?'':'<p class="empty">No skills here match the filters.</p>')}
  ${extra.length?`<div class="bonus">${btn('bonus:'+i,`<span class="chev">${icon('next')}</span><span>${i===0?'Optional Cross repairs · White up':'Optional combination · Dot'}</span><small>${known(bonusIn(i))}/${bonusIn(i).length} extra</small>`,'bonusBtn',`aria-expanded="${showExtra}"`)}
  ${showExtra?`<p class="warn">${i===0?'First try turning U to line up the cross. Use a swap only with the white cross on top and exactly the two listed edges out of place. Other pieces can move. Turn the cube back to white down for F2L.':'Dot is Line followed by Elbow, so it is a bonus and does not count as a tenth algorithm.'}</p>${extra.map(s=>skillRow(s)).join('')}`:''}</div>`:''}`:''}</section>`
@@ -1047,7 +1103,7 @@ function route(){
  const h=location.hash.slice(1);
  if(h==='slides'){render();enterDeck();return}
  if(!deck.hidden)exitDeck();
- const next=['home','resources','tips','algorithms','notation'].includes(h)?h:'home',moved=next!==page;page=next;render();if(moved)scrollTo(0,0)
+ const next=h==='algorithms'?'f2l':['home','resources','tips','f2l','oll','pll','notation'].includes(h)?h:'f2l',moved=next!==page;page=next;render();if(moved)scrollTo(0,0)
 }
 addEventListener('hashchange',route);
 modal.addEventListener('cancel',e=>{if(e.target!==modal)return;e.preventDefault();closeModal()});
@@ -1072,6 +1128,7 @@ document.addEventListener('click',e=>{
  const el=e.target.closest('button[data-a]');if(!el)return;
  const [a,p,v]=el.dataset.a.split(':');
  switch(a){
+ case 'library':location.hash='f2l';if(page==='f2l')scrollTo(0,0);break;
  case 'home':if(page==='home')scrollTo(0,0);else location.hash='home';break;
  case 'practice':practiceMenu();break;
  case 'stage':openStages.has(+p)?openStages.delete(+p):openStages.add(+p);render();break;

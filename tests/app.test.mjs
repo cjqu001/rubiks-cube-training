@@ -11,7 +11,7 @@ after(async () => { await browser?.close(); site?.close(); });
 
 const DAY = 86400000, NOW = Date.UTC(2027, 0, 15, 12);
 const clock = `Date.now=()=>${NOW}+(globalThis.later||0);`;
-const open = async (t, options = {}, url = site.url) => {
+const open = async (t, options = {}, url = site.url + '#home') => {
   const tab = await browser.open(url, options);
   t.after(async () => { await tab.close(); assert.deepEqual(tab.errors, [], "page errors"); });
   return tab;
@@ -264,7 +264,7 @@ test("refresh under a repository subpath, and opening the file directly", async 
   await tab.reload();
   assert.equal(await tab.text("h1"), "Cross tips");
   assert.equal(await tab.run("storeKey"), "cfopNotebook.v1./my-repo/");
-  const file = await open(t, {}, new URL("../index.html", import.meta.url).href);
+  const file = await open(t, {}, new URL("../index.html", import.meta.url).href + "#home");
   assert.equal(await total(file), "0/28 from memory");
   await rate(file, "cross-top", 3); await file.reload();
   assert.equal(await total(file), "1/28 from memory");
@@ -310,4 +310,23 @@ test("two tabs on the same page stay in step", async t => {
   const tab = await open(t);
   await tab.run(`(async()=>{const f=document.createElement("iframe");f.src=location.href;document.body.append(f);await new Promise(r=>f.onload=r);f.contentDocument.querySelector('[data-a="rate:cross-top:3"]').click();await new Promise(r=>setTimeout(r,200));f.remove()})()`);
   assert.equal(await total(tab), "1/28 from memory");
+});
+
+
+test("default reference shows all 41 F2L cases and navigates to all OLL and PLL algorithms", async t => {
+ const tab=await open(t,{},site.url);
+ assert.equal(await tab.run('document.querySelectorAll(".alg-card").length'),41);
+ assert.equal(await tab.run('document.querySelectorAll(".alg-inline-sequence").length'),43);
+ for(const [type,count] of [["oll",57],["pll",21]]){
+  await tab.click("#nav-"+type);
+  await tab.run("new Promise(r=>setTimeout(r,100))");
+  assert.equal(await tab.run('document.querySelectorAll(".alg-card").length'),count);
+  assert.equal(await tab.run('document.querySelectorAll(".alg-inline-sequence").length'),count);
+ }
+ await tab.click(".alg-card");
+ assert.equal(await tab.run('document.querySelector(".alg-dialog").open'),true);
+ await tab.click("[data-alg-close]");
+ await tab.click("#nav-notation");
+ await tab.run("new Promise(r=>setTimeout(r,100))");
+ assert.equal(await tab.run('document.querySelectorAll("[data-turn]").length'),54);
 });
