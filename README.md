@@ -2,7 +2,13 @@
 
 **[Open the training app](https://cjqu001.github.io/rubiks-cube-training/)** — works in a mobile or desktop web browser.
 
-A one-page tracker for learning beginner CFOP on a 3×3 cube. It shows what you can do from memory and what to try next. Everything is in `index.html`: no server, sign-in, tracking or build step.
+A self-contained 3×3 CFOP training notebook and full algorithm reference. It shows what you can do from memory and what to try next. Everything is in `index.html`: no server, sign-in, tracking or build step.
+
+## Full algorithm library
+
+- [Algorithm library](https://cjqu001.github.io/rubiks-cube-training/#algorithms): 41 intuitive F2L cases, 57 OLL cases and 21 PLL cases. Browse case groups, search and open each card for its setup, solution, generated cube diagram and move-by-move walkthrough.
+- [Turning guide](https://cjqu001.github.io/rubiks-cube-training/#notation): face turns, middle slices (M, E, S), wide turns, cube rotations, inverses and half turns, with before-and-after diagrams.
+- The original beginner skills, study slides, and browser-local progress are unchanged. The algorithm library is a separate reference.
 
 ## Use on iPhone
 
@@ -52,4 +58,4 @@ Needs Node 22 or newer and no packages. `tests/curriculum.test.mjs` checks every
 
 ## Credits
 
-The learning path follows [Beginner CFOP](https://www.cube.academy/beginner-cfop) by Cube Academy and CubeHead. Lessons are linked, not copied.
+The learning path follows [Beginner CFOP](https://www.cube.academy/beginner-cfop) by Cube Academy and CubeHead. Lessons are linked, not copied. The full move-sequence reference is indexed from [Cube Academy F2L](https://www.cube.academy/intuitive-f2l-algs), [OLL](https://www.cube.academy/oll-algs), and [PLL](https://www.cube.academy/pll-algs). The library uses original computed sticker diagrams and its own visual design.
