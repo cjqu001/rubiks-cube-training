@@ -328,5 +328,14 @@ test("default reference shows all 41 F2L cases and navigates to all OLL and PLL 
  await tab.click("[data-alg-close]");
  await tab.click("#nav-notation");
  await tab.run("new Promise(r=>setTimeout(r,100))");
- assert.equal(await tab.run('document.querySelectorAll("[data-turn]").length'),54);
+ assert.equal(await tab.run('document.querySelectorAll("[data-turn]").length'),36);
+ assert.equal(await tab.run('document.querySelectorAll(".turn-card .turn-diagram").length'),36);
+ assert.equal(await tab.run('document.title'),"CQ CFOP Training");
+ await tab.click('[data-turn="R"][data-suffix="prime"]');
+ assert.equal(await tab.run('document.querySelector(".alg-dialog").open'),true);
+ assert.match(await tab.text(".turn-description h3"),/Right column down/);
+ await tab.click('[data-turn-suffix="2"]');
+ assert.match(await tab.text(".alg-dialog-head h2"),/^R2/);
+ assert.match(await tab.text(".turn-description h3"),/twice/);
+ await tab.click("[data-alg-close]");
 });
