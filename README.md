@@ -1,4 +1,4 @@
-# My CFOP Notebook
+# CQ CFOP Training
 
 **[Open the training app](https://cjqu001.github.io/rubiks-cube-training/)** — works in a mobile or desktop web browser.
 
@@ -7,12 +7,12 @@ A self-contained 3×3 CFOP training notebook and full algorithm reference. It sh
 ## Full algorithm library
 
 - The homepage now opens the complete [F2L](https://cjqu001.github.io/rubiks-cube-training/#f2l) case sheet (41 cases). Switch to [OLL (57)](https://cjqu001.github.io/rubiks-cube-training/#oll) or [PLL (21)](https://cjqu001.github.io/rubiks-cube-training/#pll). Every sequence is printed below its diagram; group shortcuts jump to the matching cases. Select a case for its setup and interactive walkthrough.
-- [Turning guide](https://cjqu001.github.io/rubiks-cube-training/#notation): face turns, middle slices (M, E, S), wide turns, cube rotations, inverses and half turns, with before-and-after diagrams.
+- [Turning guide](https://cjqu001.github.io/rubiks-cube-training/#notation): face turns, middle slices (M, E, S), wide turns, cube rotations, inverses and half turns, with directional arrows on highlighted 3D cube diagrams, standard and inverse moves shown together, and optional enlarged half-turn and before-and-after views.
 - The original [Skills tracker](https://cjqu001.github.io/rubiks-cube-training/#home), study slides, and browser-local progress are unchanged. The complete reference is now the default page.
 
 ## Use on iPhone
 
-1. Open [My CFOP Notebook](https://cjqu001.github.io/rubiks-cube-training/) in Safari.
+1. Open [CQ CFOP Training](https://cjqu001.github.io/rubiks-cube-training/) in Safari.
 2. Tap **Share → Add to Home Screen** to create a shortcut (optional).
 3. Open the shortcut to practice. Your progress is saved in the browser; use **Backup → Export JSON** to move it between devices.
 
