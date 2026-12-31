@@ -449,6 +449,59 @@ body{background:linear-gradient(180deg,#a6a6a6 0,#d5d5d5 240px,#ededed 650px);mi
 @media(max-width:850px){.turn-charts{grid-template-columns:repeat(3,minmax(0,1fr))}.turn-card{padding:12px 6px} .turn-card small{font-size:15.6px}}
 @media(max-width:520px){.move-sheet{padding:15px 11px 20px}.turn-charts{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px} .turn-symbol{font-size:36px}.turn-dialog-preview{grid-template-columns:1fr}.turn-figure .turn-diagram{max-width:210px}.turn-primer{gap:7px 12px}.brand{font-size:16px;white-space:normal;line-height:1.1}}
 
+/* Larger group thumbnails and beginner cross tutorial */
+.alg-reference .alg-jump-group{width:125px;min-height:126px;padding:10px 7px 9px;gap:9px}
+.alg-reference .alg-jump-group>span{font-size:12px;line-height:1.2}
+.alg-reference .alg-jump-group .alg-overhead{width:67px;gap:2px}
+.alg-reference .alg-jump-group .alg-pll-diagram{width:75px}
+.alg-reference .alg-jump-group .alg-isocube{width:77px;height:84px;transform:scale(.76);margin:0}
+.cross-guide{background:#eee;border:1px solid #aaa;border-radius:18px;padding:26px 28px;color:#20262c}
+.cross-guide h1{font-size:clamp(30px,5vw,49px);margin-bottom:8px}
+.cross-guide p{line-height:1.6}
+.cross-guide .cross-intro{max-width:740px;margin-bottom:20px}
+.cross-guide section{border-top:1px solid #bdc3c4;margin-top:25px;padding-top:22px}
+.cross-guide section h2{font-size:24px;margin-bottom:8px}
+.cross-guide .cross-goals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.cross-guide .cross-goal,.cross-case{background:#fafafa;border:1px solid #bdc2c3;border-radius:12px;padding:16px}
+.cross-goal h3{text-align:center;margin:0 0 8px;color:#245b60}
+.cross-goal p{text-align:center;margin:10px auto 0;max-width:350px;font-size:14px}
+.cross-net{width:100%;max-width:265px;margin:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,auto);gap:4px}
+.cross-net .alg-net-face>span{color:#4e575b;font:600 10px/1.1 "Segoe UI",system-ui,sans-serif}
+.cross-net .alg-net-stickers{padding:2px;gap:2px;background:#27313a;border-radius:3px}
+.cross-net .alg-tile{box-shadow:none;border-radius:1px}
+.cross-steps{display:grid;gap:12px;margin-top:15px}
+.cross-case{display:grid;grid-template-columns:1fr;gap:14px;align-items:center}
+.cross-case h3{font-size:18px;color:#245b60;margin-bottom:7px}
+.cross-case p{font-size:14px}
+.cross-sequence{display:flex;align-items:center;gap:8px;justify-content:center}
+.cross-frame{flex:1;min-width:0;text-align:center}
+.cross-frame strong{display:block;font-size:12px;margin:6px 0;color:#3b464c}
+.cross-frame .cross-net{max-width:195px}
+.cross-move{flex:none;display:flex;flex-direction:column;align-items:center;color:#245b60;font-weight:700;font-size:19px;line-height:1.3}
+.cross-move code{font-size:16px}
+.cross-notes{display:grid;gap:8px;background:#e3eceb;border:1px solid #b8cecb;border-radius:10px;padding:12px 15px;margin-top:16px}
+.cross-notes p{font-size:14px;color:#253f41}
+.cross-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+.cross-cta a{display:inline-flex;align-items:center;padding:11px 15px;border-radius:8px;background:#245b60;color:white;font-weight:650;text-decoration:none}
+.cross-cta a.secondary{background:#fafafa;color:#245b60;border:1px solid #b8cecb}
+@media(max-width:640px){
+ .alg-reference .alg-jump-group{width:104px;min-height:108px;padding:8px 5px 7px;gap:7px}
+ .alg-reference .alg-jump-group .alg-overhead{width:57px}
+ .alg-reference .alg-jump-group .alg-pll-diagram{width:63px}
+ .alg-reference .alg-jump-group .alg-isocube{width:65px;height:72px;transform:scale(.65)}
+ .cross-guide{padding:18px 12px}
+ .cross-guide .cross-goals{grid-template-columns:1fr}
+ .cross-case{grid-template-columns:1fr;gap:10px;padding:12px}
+ .cross-sequence{gap:5px}
+ .cross-net .alg-net-face>span{font-size:9px;white-space:nowrap}
+}
+@media(max-width:600px){
+ .cross-sequence{flex-direction:column}
+ .cross-frame{width:100%}
+ .cross-frame .cross-net{max-width:215px}
+ .cross-move span{transform:rotate(90deg)}
+}
+
 </style>
 </head>
 <body>
@@ -687,6 +740,44 @@ function pllArt(c){
  return '<svg class="alg-pll-diagram" role="img" aria-label="'+h(label)+'" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><title>'+h(label)+'</title>'+stickers+arrows+'</svg>';
 }
 const pllKey=()=>'<p class="alg-pll-key"><span><b>➝</b> Edge movement</span><span><b class="corner-key">⇢</b> Corner movement</span><span>↔ Swap · Front at bottom</span><span>Final top alignment omitted</span></p>';
+
+/* First-solve tutorial: generated examples with only relevant pieces visible. */
+const daisyCube=()=>apply(solved(),'F2 R2 B2 L2');
+function crossMask(c,target){
+ const whiteEdges=new Set(c.filter(s=>s.c==='W'&&s.p.filter(n=>n!==0).length===2&&(!target||cubieSignature(c,s.p)===target)).map(s=>key(s.p)));
+ return c.map(s=>s.p.filter(n=>n!==0).length===1||whiteEdges.has(key(s.p))?s:{...s,c:'-'});
+}
+function crossNet(c,target){
+ const masked=crossMask(c,target),faceNames={U:'Top',L:'Left',F:'Front',R:'Right',B:'Back',D:'Bottom'};
+ return '<div class="cross-net" role="img" aria-label="Unfolded cube: colored centers and relevant white edge pieces only">'+['U','L','F','R','B','D'].map(f=>'<div class="alg-net-face net-'+f+'"><div class="alg-net-stickers">'+faceColors(masked,f).map(color=>color==='-'?'<i class="alg-tile" style="--sticker:#cbd0d3" title="Ignore this piece"></i>':tile(color)).join('')+'</div><span>'+faceNames[f]+'</span></div>').join('')+'</div>';
+}
+function crossFrame(c,target,label){return '<div class="cross-frame">'+crossNet(c,target)+'<strong>'+h(label)+'</strong></div>'}
+function crossSequence(start,moves,target,labels){
+ let c=start;
+ return '<div class="cross-sequence">'+crossFrame(c,target,labels[0])+moves.map((m,i)=>{
+  c=apply(c,m);
+  return '<div class="cross-move"><code>'+h(m)+'</code><span aria-hidden="true">→</span></div>'+crossFrame(c,target,labels[i+1]);
+ }).join('')+'</div>';
+}
+function crossCase(title,description,start,moves,target,labels){
+ return '<article class="cross-case"><div><h3>'+h(title)+'</h3><p>'+h(description)+'</p></div>'+crossSequence(start,moves,target,labels)+'</article>';
+}
+function crossGuide(){
+ const daisy=daisyCube(),goal=solved();
+ return '<div class="cross-guide"><h1>Beginner cross · The daisy method</h1><p class="cross-intro">Start here if you have never solved a cube. You only need four white edge pieces. A center sticker identifies its face; an edge has two colors, and a corner has three. Ignore corners for now.</p>'+
+ '<div class="cross-goals"><article class="cross-goal"><h3>First: White daisy</h3>'+crossNet(daisy)+'<p>Four white edges surround the yellow center on top. Their side colors do not need to match yet.</p></article><article class="cross-goal"><h3>Then: White cross</h3>'+crossNet(goal)+'<p>Four white edges surround the white center on the bottom. Each side sticker matches its center.</p></article></div>'+
+ '<section><h2>1. Hold the cube correctly</h2><p>Keep the yellow center on top and the white center underneath. In the examples, green is in front and orange is on the right. You can turn the entire cube around horizontally to bring the edge you are working on into this position.</p><div class="cross-notes"><p><strong>Reading the pictures:</strong> Each cube is shown unfolded so you can see all six faces. Gray means the piece is not needed for this step. Colored center stickers and the white edge(s) are shown.</p><p><strong>Turns:</strong> R = right face clockwise; F = front face clockwise; U = top face clockwise. A prime (\') means counterclockwise, and 2 means a half-turn. Look directly at the named face to determine clockwise.</p></div><div class="cross-cta"><a class="secondary" href="#notation">See the turning guide →</a></div></section>'+
+ '<section><h2>2. Build the four-petal daisy</h2><p>Look for a white edge anywhere on the cube. Before lifting it, use U turns to move an already placed petal out of the destination slot. Keep yellow on top. Repeat until all four white petals are there.</p><div class="cross-steps">'+
+ crossCase('White facing down','Bring the edge to the bottom of the front face. If the top-front petal slot is empty, turn the front face twice.',apply(daisy,'F2'),['F2'],'GW',['White underneath','White petal on top'])+
+ crossCase('White on the middle layer','Hold the edge at the front-right position with white facing you. With the top-right slot empty, turn the right face clockwise.',apply(daisy,"R'"),['R'],'OW',['White facing front','White petal on top'])+
+ crossCase('White on the bottom side','With white facing you at the bottom-front edge, turn the front counterclockwise to bring the edge into the middle. Lift with R, then restore the front with F. Keep the top-right slot empty before lifting.',apply(daisy,"F' R' F"),["F'","R","F"],'OW',['White at bottom-front','Middle-layer edge','Lifted petal','Front restored'])+
+ crossCase('White on the top side','If a white edge is at the top but white faces you instead of upward, move it to the middle with F, then lift with R into an empty top-right slot.',apply(daisy,"R' F'"),['F','R'],'OW',['White facing front','Middle-layer edge','White petal on top'])+
+ '</div><div class="cross-notes"><p><strong>Already white on top?</strong> That edge is already a petal. Leave it there. If you accidentally move another petal, bring it back before continuing.</p></div></section>'+
+ '<section><h2>3. Turn the daisy into a white cross</h2><p>Keep yellow up. Pick a petal and look at its other sticker on the side. Turn U until that sticker lines up with the matching center. Then turn that side face 180° to move the white edge down.</p><div class="cross-steps">'+
+ crossCase('Example: green and white','The green-white petal does not match the green center yet. Turn the top until it matches, then F2 sends it to the bottom. Repeat for the other three petals; turn the whole cube horizontally to face each matching side.',apply(daisy,"U'"),['U','F2'],null,['Find the matching color','Green matches center','White edge moved down'])+
+ '</div><div class="cross-notes"><p><strong>Check your result:</strong> All four white edges must be on the white face, and their side stickers must match the four side centers. A white plus sign alone is not a solved cross.</p><p>Keep the white cross on the bottom. Once you are confident, try solving the cross directly on the bottom without building a daisy first.</p></div><div class="cross-cta"><a href="#f2l">Next: First two layers (F2L) →</a><a class="secondary" href="#tips">More cross practice →</a></div></section></div>';
+}
+
 function caseArt(c){return c.type==='F2L'?cubeMini(c.faces):c.type==='PLL'?pllArt(c):overheadView(c)}
 function card(c){
  return '<button type="button" class="alg-card" data-alg-open="'+h(c.id)+'" aria-label="Open '+h(c.type+' '+c.name)+'"><div class="alg-card-art">'+caseArt(c)+'</div><div class="alg-card-name"><span>'+h(c.name)+'</span><span aria-hidden="true">↗</span></div><div class="alg-card-sequences">'+c.algorithms.map(a=>'<code class="alg-inline-sequence">'+h(a)+'</code>').join('<span class="alg-or">or</span>')+'</div></button>'
@@ -702,7 +793,7 @@ function listMarkup(){
 }
 function library(){
  const groupCases=cases.filter(c=>c.type===selected),groups=[...new Set(groupCases.map(c=>c.group))];
- return '<div class="alg-shell alg-reference"><div class="alg-hero"><div><h1>'+selected+' <span>('+groupCases.length+')</span></h1><p>'+h(titles[selected])+' · Full algorithm reference</p></div><div class="alg-hero-intro"><p>'+desc[selected]+' All algorithms are visible below. Select any case to open its interactive cube, setup and move-by-move walkthrough.</p><a href="#notation">Need help with notation? →</a></div></div><div class="alg-jump"><h2>Jump to a case group</h2><div class="alg-jump-grid">'+groups.map(g=>'<button type="button" data-alg-group="'+h(g)+'" class="alg-jump-group" aria-label="Jump to '+h(g)+'">'+caseArt(groupCases.find(c=>c.group===g))+'<span>'+h(g)+'</span></button>').join('')+'</div></div><div class="alg-controls"><div><h2>All '+selected+' cases</h2><p>Choose a diagram to study it in detail.</p></div><label class="alg-search">Find a case<input id="alg-search" type="search" value="'+h(search)+'" placeholder="Case or move notation"></label></div>'+(selected==='PLL'?pllKey():'')+'<div id="alg-results">'+listMarkup()+'</div><p class="alg-credit">Move sequences referenced from <a href="'+refs[selected]+'" target="_blank" rel="noopener">Cube Academy '+selected+'</a>. Case diagrams are generated from the moves. Within-group OLL and F2L numbering is this library’s order.</p></div>';
+ return '<div class="alg-shell alg-reference"><div class="alg-hero"><div><h1>'+selected+' <span>('+groupCases.length+')</span></h1><p>'+h(titles[selected])+' · Full algorithm reference</p></div><div class="alg-hero-intro"><p>'+desc[selected]+' All algorithms are visible below. Select any case to open its interactive cube, setup and move-by-move walkthrough.</p>'+(selected==='F2L'?'<p><a href="#cross">New to cubing? Start with the white cross →</a></p>':'')+'<a href="#notation">Need help with notation? →</a></div></div><div class="alg-jump"><h2>Jump to a case group</h2><div class="alg-jump-grid">'+groups.map(g=>'<button type="button" data-alg-group="'+h(g)+'" class="alg-jump-group" aria-label="Jump to '+h(g)+'">'+caseArt(groupCases.find(c=>c.group===g))+'<span>'+h(g)+'</span></button>').join('')+'</div></div><div class="alg-controls"><div><h2>All '+selected+' cases</h2><p>Choose a diagram to study it in detail.</p></div><label class="alg-search">Find a case<input id="alg-search" type="search" value="'+h(search)+'" placeholder="Case or move notation"></label></div>'+(selected==='PLL'?pllKey():'')+'<div id="alg-results">'+listMarkup()+'</div><p class="alg-credit">Move sequences referenced from <a href="'+refs[selected]+'" target="_blank" rel="noopener">Cube Academy '+selected+'</a>. Case diagrams are generated from the moves. Within-group OLL and F2L numbering is this library’s order.</p></div>';
 }
 function getDialog(){
  if(!detailDialog){
@@ -822,7 +913,7 @@ document.addEventListener('click',async e=>{
  if('turn' in b.dataset){guideMove=b.dataset.turn;guideSuffix=b.dataset.suffix==='prime'?"'":b.dataset.suffix;refreshTurn();return}
  if('turnSuffix' in b.dataset){guideSuffix=b.dataset.turnSuffix==='prime'?"'":b.dataset.turnSuffix;refreshTurn();return}
 });
-window.CubeLibrary={render(page){if(page==='notation')return notation();const next=['f2l','oll','pll'].includes(page)?page.toUpperCase():selected;if(next!==selected){search='';selected=next}return library()}};
+window.CubeLibrary={render(page){if(page==='cross')return crossGuide();if(page==='notation')return notation();const next=['f2l','oll','pll'].includes(page)?page.toUpperCase():selected;if(next!==selected){search='';selected=next}return library()}};
 })();
 
 </script>
@@ -1024,8 +1115,8 @@ function toast(text,action=''){
 function render(){
  const key=modal.open?'':focusKey(document.activeElement);
  $('#header').innerHTML=btn('library',`<span class="logo">${cube('XXXXZZZZXXXX')}</span>CQ CFOP Training`,'brand')+btn('practice','Practice','outline','id="practiceBtn"')+btn('backup','Backup','outline','id="backupBtn"');
- $('#subnav').innerHTML=[['f2l','F2L · 41'],['oll','OLL · 57'],['pll','PLL · 21'],['notation','Turning guide'],['home','Skills tracker'],['tips','Cross tips'],['slides','Study slides'],['resources','Resources']].map(([p,t])=>`<a id="nav-${p}" href="#${p}" ${page===p?'aria-current="page"':''}>${t}</a>`).join('');
- main.innerHTML=['algorithms','f2l','oll','pll','notation'].includes(page)?CubeLibrary.render(page):page==='tips'?tipsPage():page==='resources'?resources():home();
+ $('#subnav').innerHTML=[['cross','Start · Cross / Daisy'],['f2l','F2L · 41'],['oll','OLL · 57'],['pll','PLL · 21'],['notation','Turning guide'],['home','Skills tracker'],['tips','Cross tips'],['slides','Study slides'],['resources','Resources']].map(([p,t])=>`<a id="nav-${p}" href="#${p}" ${page===p?'aria-current="page"':''}>${t}</a>`).join('');
+ main.innerHTML=['algorithms','cross','f2l','oll','pll','notation'].includes(page)?CubeLibrary.render(page):page==='tips'?tipsPage():page==='resources'?resources():home();
  showSaved();refocus(key)
 }
 function home(){
@@ -1282,7 +1373,7 @@ function route(){
  const h=location.hash.slice(1);
  if(h==='slides'){render();enterDeck();return}
  if(!deck.hidden)exitDeck();
- const next=h==='algorithms'?'f2l':['home','resources','tips','f2l','oll','pll','notation'].includes(h)?h:'f2l',moved=next!==page;page=next;render();if(moved)scrollTo(0,0)
+ const next=h==='algorithms'?'f2l':['home','resources','tips','cross','f2l','oll','pll','notation'].includes(h)?h:'f2l',moved=next!==page;page=next;render();if(moved)scrollTo(0,0)
 }
 addEventListener('hashchange',route);
 modal.addEventListener('cancel',e=>{if(e.target!==modal)return;e.preventDefault();closeModal()});
