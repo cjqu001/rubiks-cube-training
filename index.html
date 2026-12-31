@@ -519,6 +519,30 @@ body:has(#deck:not([hidden]))>.guide-launch--fixed{display:none}
 .guide-dialog .alg-dialog-head h2{margin:0}
 @media(max-width:520px){.guide-launch--fixed{right:10px;bottom:max(10px,env(safe-area-inset-bottom));font-size:13px;padding:9px 14px}.alg-head-actions{gap:4px}.alg-head-actions .guide-launch{padding:7px 9px;font-size:12px;min-height:40px}.guide-dialog .alg-dialog-head h2{font-size:21px}#deck>.guide-launch--deck{top:8px;right:8px;font-size:12px}}
 
+/* Walkthrough: a top-centered physical net and a two-angle 3D cube view. */
+.alg-view-tabs{display:flex;justify-content:center;gap:6px;margin:12px 0}
+.alg-view-tabs button{min-height:40px;flex:1;max-width:160px;border:1px solid #b4bcbe;border-radius:8px;background:#fff;color:#31454a;font-size:13px;font-weight:650;padding:7px 9px}
+.alg-view-tabs button[aria-pressed=true]{background:#245b60;border-color:#245b60;color:white}
+.alg-view-tabs button:hover:not([aria-pressed=true]){background:#e1eceb}
+.alg-net.alg-net-top{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,auto);gap:5px;max-width:306px}
+.alg-net-top .net-B{grid-column:2;grid-row:1}
+.alg-net-top .net-L{grid-column:1;grid-row:2}
+.alg-net-top .net-U{grid-column:2;grid-row:2}
+.alg-net-top .net-R{grid-column:3;grid-row:2}
+.alg-net-top .net-F{grid-column:2;grid-row:3}
+.alg-net-top .net-D{grid-column:2;grid-row:4}
+.alg-net-top .alg-net-face>span{font:650 11px/1.2 "Segoe UI",system-ui,sans-serif;white-space:nowrap}
+.alg-net-top .net-U>span{color:#245b60;font-weight:800}
+.alg-net-top .net-U .alg-net-stickers{outline:2px solid #245b60;outline-offset:1px}
+.alg-3d-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+.alg-3d-figure{min-width:0;text-align:center;margin:0}
+.alg-3d-figure figcaption{font-size:12px;font-weight:650;color:#41555a;margin-bottom:4px}
+.alg-3d-figure svg{display:block;width:100%;max-width:245px;height:auto;margin:auto}
+.alg-view-note{text-align:center;font-size:12px;line-height:1.45;margin-top:8px;color:#4e575b}
+.alg-hold{font-weight:600}
+.alg-state .alg-large-net{margin:12px 0}
+@media(max-width:420px){.alg-3d-grid{gap:4px}.alg-3d-figure figcaption{font-size:11px}.alg-net.alg-net-top{max-width:250px}}
+
 </style>
 </head>
 <body>
@@ -696,7 +720,7 @@ const buttons=(s)=>s.split(/\s+/).filter(Boolean);
 const moveHtml=s=>'<span class="alg-moves">'+buttons(s).map(t=>'<span>'+h(t)+'</span>').join('')+'</span>';
 const invert=s=>buttons(s).reverse().map(m=>m.endsWith('2')?m:m.endsWith("'")?m.slice(0,-1):m+"'").join(' ');
 let selected='F2L',search='',group='',active=null,variant=0,step=0,guideMove='R',guideSuffix='',copiedTimer;
-let detailDialog,guideDialog,turnDialog;
+let detailDialog,guideDialog,turnDialog,walkView='3d';
 function tile(c){return c==='_'?'<span></span>':'<i class="alg-tile" style="--sticker:'+colors[c]+'" title="'+(names[c]||'Not yellow')+'"></i>'}
 function overheadView(c){return '<div class="alg-overhead" role="img" aria-label="'+h(c.type==='OLL'?'Yellow orientation pattern':'Last-layer color pattern')+'">'+[...c.overhead].map(tile).join('')+'</div>'}
 function cubeMini(str){
@@ -710,9 +734,28 @@ function faceColors(c,face){
  L:()=>down.flatMap(y=>steps.map(z=>sticker(c,[-1,y,z],[-1,0,0]))),
  R:()=>down.flatMap(y=>down.map(z=>sticker(c,[1,y,z],[1,0,0])))}[face]();
 }
-function net(c){
- return '<div class="alg-net" role="img" aria-label="Cube stickers in six-face net">'+['U','L','F','R','B','D'].map(f=>'<div class="alg-net-face net-'+f+'"><div class="alg-net-stickers">'+faceColors(c,f).map(tile).join('')+'</div><span>'+f+'</span></div>').join('')+'</div>';
+
+const faceLabels={U:'Top (U)',L:'Left (L)',F:'Front (F)',R:'Right (R)',B:'Back (B)',D:'Bottom (D)'};
+function rotateFace(a,quarterTurns){
+ for(let i=0;i<(quarterTurns+4)%4;i++)a=[6,3,0,7,4,1,8,5,2].map(j=>a[j]);
+ return a;
 }
+// Fold the side faces around U. Rotate each side so its top-layer edge touches U.
+function net(c){
+ const rotations={B:2,L:1,U:0,R:-1,F:0,D:0};
+ return '<div class="alg-net alg-net-top" role="img" aria-label="Unfolded cube centered on the top face, with back above, left and right beside it, front below and bottom beneath the front">'+['B','L','U','R','F','D'].map(f=>'<div class="alg-net-face net-'+f+'"><div class="alg-net-stickers">'+rotateFace(faceColors(c,f),rotations[f]).map(tile).join('')+'</div><span>'+faceLabels[f]+'</span></div>').join('')+'</div>';
+}
+function walkthroughCube(c,labels){
+ const faces=[faceColors(c,'U'),faceColors(c,'F'),faceColors(c,'R')];
+ const transforms=['matrix(1 .5 -1 .5 110 20)','matrix(1 .5 0 1 26 62)','matrix(1 -.5 0 1 110 104)'];
+ const art=faces.map((face,i)=>'<g transform="'+transforms[i]+'"><rect width="84" height="84" rx="2" fill="#18212f"/>'+face.map((color,j)=>'<rect x="'+(j%3*28+1.5)+'" y="'+(Math.floor(j/3)*28+1.5)+'" width="25" height="25" rx="1.8" fill="'+colors[color]+'"/>').join('')+'</g>').join('');
+ return '<svg viewBox="0 0 220 215" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="'+h(labels.join(', '))+'"><title>'+h(labels.join(', '))+'</title>'+art+'<g fill="#34474c" font-family="Segoe UI, system-ui, sans-serif" font-size="12" font-weight="700" text-anchor="middle"><text x="110" y="13">'+h(labels[0])+'</text><text x="60" y="202">'+h(labels[1])+'</text><text x="160" y="202">'+h(labels[2])+'</text></g></svg>';
+}
+function walkthroughArt(c){
+ if(walkView==='net')return net(c)+'<p class="alg-view-note">Top in the center. The side faces fold outward; the front is below the top.</p>';
+ return '<div class="alg-3d-grid"><figure class="alg-3d-figure"><figcaption>As you hold it</figcaption>'+walkthroughCube(c,['Top (U)','Front (F)','Right (R)'])+'</figure><figure class="alg-3d-figure"><figcaption>Opposite sides</figcaption>'+walkthroughCube(apply(c,"x2 y'"),['Bottom (D)','Left (L)','Back (B)'])+'</figure></div><p class="alg-view-note">Both pictures show the same cube. The second is rotated only to show the hidden faces.</p>';
+}
+
 
 // Each arrow connects a cubie's current position to its PLL target, up to top-layer alignment.
 // Match physical cubies by sticker colors rather than by a hard-coded PLL name.
@@ -823,8 +866,8 @@ function getDialog(){
 function detail(){
  const c=active,a=c.algorithms[variant],setup=invert(a),tokens=buttons(a),s0=apply(solved(),setup),s=step?apply(s0,tokens.slice(0,step).join(' ')):s0;
  const problem=c.type==='PLL'?'Permutation to solve':c.type==='OLL'?'Orientation to solve':'Pair position to solve';
- const centerInfo='Up '+names[sticker(s0,[0,1,0],[0,1,0])]+' · Front '+names[sticker(s0,[0,0,1],[0,0,1])]+' · Right '+names[sticker(s0,[1,0,0],[1,0,0])];
- getDialog().innerHTML='<header class="alg-dialog-head"><div><p class="alg-kicker">'+h(c.type+' / '+c.group)+'</p><h2>'+h(c.name)+'</h2></div><div class="alg-head-actions"><button type="button" class="guide-launch" data-guide-open aria-haspopup="dialog">↻ Turning guide</button><button class="alg-close" data-alg-close aria-label="Close">×</button></div></header><div class="alg-dialog-body"><div class="alg-state"><div class="alg-state-head"><strong>'+h(step?'After move '+step:problem)+'</strong><span>'+step+' / '+tokens.length+'</span></div><div class="alg-large-net">'+net(s)+'</div><p class="alg-hold">'+h(centerInfo)+'</p><div class="alg-step-buttons"><button data-alg-step="-1" '+(step===0?'disabled':'')+'>← Back</button><button data-alg-reset>Reset</button><button data-alg-step="1" '+(step===tokens.length?'disabled':'')+'>Next move →</button></div><p class="alg-next-move">'+(step<tokens.length?'Next: <b>'+h(tokens[step])+'</b>':'Sequence complete')+'</p></div><div class="alg-detail-text">'+(c.type==='PLL'?'<div class="alg-pll-detail"><h3>Piece movement from starting case</h3>'+pllArt(c)+pllKey()+'</div>':'')+'<h3>Solution</h3>'+(c.algorithms.length>1?'<div class="alg-choice">'+c.algorithms.map((_,i)=>'<button data-alg-variant="'+i+'" aria-pressed="'+(variant===i)+'">Option '+(i+1)+'</button>').join('')+'</div>':'')+moveHtml(a)+'<button class="alg-copy" data-alg-copy="algorithm">Copy algorithm</button><details><summary>Setup from a solved cube</summary>'+moveHtml(setup)+'<button class="alg-copy" data-alg-copy="setup">Copy setup</button></details><a class="alg-source" href="'+refs[c.type]+'" target="_blank" rel="noopener">Original reference and finger tricks ↗</a><button type="button" class="guide-launch" data-guide-open aria-haspopup="dialog">↻ Open turning guide</button></div></div>';
+ const centerInfo='Top '+names[sticker(s,[0,1,0],[0,1,0])]+' · Front '+names[sticker(s,[0,0,1],[0,0,1])]+' · Right '+names[sticker(s,[1,0,0],[1,0,0])];
+ getDialog().innerHTML='<header class="alg-dialog-head"><div><p class="alg-kicker">'+h(c.type+' / '+c.group)+'</p><h2>'+h(c.name)+'</h2></div><div class="alg-head-actions"><button type="button" class="guide-launch" data-guide-open aria-haspopup="dialog">↻ Turning guide</button><button class="alg-close" data-alg-close aria-label="Close">×</button></div></header><div class="alg-dialog-body"><div class="alg-state"><div class="alg-state-head"><strong>'+h(step?'After move '+step:problem)+'</strong><span>'+step+' / '+tokens.length+'</span></div><div class="alg-view-tabs" role="group" aria-label="Cube view"><button type="button" data-walk-view="3d" aria-pressed="'+(walkView==='3d')+'">3D cube</button><button type="button" data-walk-view="net" aria-pressed="'+(walkView==='net')+'">Unfolded map</button></div><div class="alg-large-net">'+walkthroughArt(s)+'</div><p class="alg-hold">'+h(centerInfo)+'</p><div class="alg-step-buttons"><button data-alg-step="-1" '+(step===0?'disabled':'')+'>← Back</button><button data-alg-reset>Reset</button><button data-alg-step="1" '+(step===tokens.length?'disabled':'')+'>Next move →</button></div><p class="alg-next-move">'+(step<tokens.length?'Next: <b>'+h(tokens[step])+'</b>':'Sequence complete')+'</p></div><div class="alg-detail-text">'+(c.type==='PLL'?'<div class="alg-pll-detail"><h3>Piece movement from starting case</h3>'+pllArt(c)+pllKey()+'</div>':'')+'<h3>Solution</h3>'+(c.algorithms.length>1?'<div class="alg-choice">'+c.algorithms.map((_,i)=>'<button data-alg-variant="'+i+'" aria-pressed="'+(variant===i)+'">Option '+(i+1)+'</button>').join('')+'</div>':'')+moveHtml(a)+'<button class="alg-copy" data-alg-copy="algorithm">Copy algorithm</button><details><summary>Setup from a solved cube</summary>'+moveHtml(setup)+'<button class="alg-copy" data-alg-copy="setup">Copy setup</button></details><a class="alg-source" href="'+refs[c.type]+'" target="_blank" rel="noopener">Original reference and finger tricks ↗</a><button type="button" class="guide-launch" data-guide-open aria-haspopup="dialog">↻ Open turning guide</button></div></div>';
 }
 function showDetail(id){getDialog().setAttribute('aria-label','Algorithm details');active=cases.find(c=>c.id===id);if(!active)return;variant=0;step=0;detail();const d=getDialog();if(!d.open)d.showModal()}
 const guideGroups=[
@@ -942,6 +985,7 @@ document.addEventListener('click',async e=>{
  if('guideClose' in b.dataset){guideDialog?.close();return}
  if('turnClose' in b.dataset){turnDialog?.close();return}
  if('algClose' in b.dataset){getDialog().close();return}
+ if('walkView' in b.dataset){walkView=b.dataset.walkView==='net'?'net':'3d';detail();getDialog().querySelector?.('[data-walk-view="'+walkView+'"]')?.focus({preventScroll:true});return}
  if('algStep' in b.dataset){step=Math.max(0,Math.min(buttons(active.algorithms[variant]).length,step+Number(b.dataset.algStep)));detail();return}
  if('algReset' in b.dataset){step=0;detail();return}
  if('algVariant' in b.dataset){variant=Number(b.dataset.algVariant);step=0;detail();return}
