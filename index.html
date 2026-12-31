@@ -240,6 +240,16 @@ body:has(dialog[open]),body:has(#deck:not([hidden])){overflow:hidden}
 .memoOptions input[type=color]{width:44px;height:44px;padding:0}.grip{cursor:grab;display:grid;place-items:center;width:28px}
 @media(max-width:570px){#bar{padding:0 6px}.turn,.deckTools{gap:0}#bar .mini{width:36px}.closeDeck{font-size:13px}.closeDeck svg{display:none}#jump{width:36px}.editor{margin:auto}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* PLL piece movement diagrams: top view, front at bottom. */
+.alg-pll-diagram{display:block;width:106px;height:auto;max-width:100%;flex-shrink:0}
+.alg-jump-group .alg-pll-diagram{width:43px}
+.alg-pll-detail{margin:10px 0 16px;text-align:center}
+.alg-pll-detail .alg-pll-diagram{width:166px;margin:8px auto}
+.alg-pll-key{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;font-size:13px;margin:6px 0 12px;color:#3e484f}
+.alg-pll-key b{font-size:16px;color:#17212a}
+.alg-pll-key .corner-key{color:#69448b}
+@media(max-width:640px){.alg-pll-diagram{width:88px}.alg-jump-group .alg-pll-diagram{width:43px}}
+
 </style>
 <style>
 /* Original CFOP reference layout, independent from the source site's presentation. */
@@ -609,7 +619,7 @@ const titles={F2L:'First two layers',OLL:'Orient the last layer',PLL:'Permute th
 const desc={F2L:'Connect a corner and its matching edge, then insert the pair.',OLL:'Orient every yellow sticker upward without disturbing the first two layers.',PLL:'Move the last-layer pieces into their final positions.'};
 const $=(q,r=document)=>r.querySelector(q);
 const h=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
-const colors={W:'#fafafa',Y:'#f7d649',G:'#23b783',B:'#3779d5',O:'#ff8b3b',R:'#ea5656','-':'#667085','_':'transparent'};
+const colors={W:'#fafafa',Y:'#f7d649',G:'#23b783',B:'#3779d5',O:'#f28b19',R:'#c82548','-':'#667085','_':'transparent'};
 const names={W:'White',Y:'Yellow',G:'Green',B:'Blue',O:'Orange',R:'Red'};
 const buttons=(s)=>s.split(/\s+/).filter(Boolean);
 const moveHtml=s=>'<span class="alg-moves">'+buttons(s).map(t=>'<span>'+h(t)+'</span>').join('')+'</span>';
@@ -632,7 +642,52 @@ function faceColors(c,face){
 function net(c){
  return '<div class="alg-net" role="img" aria-label="Cube stickers in six-face net">'+['U','L','F','R','B','D'].map(f=>'<div class="alg-net-face net-'+f+'"><div class="alg-net-stickers">'+faceColors(c,f).map(tile).join('')+'</div><span>'+f+'</span></div>').join('')+'</div>';
 }
-function caseArt(c){return c.type==='F2L'?cubeMini(c.faces):overheadView(c)}
+
+// Each arrow connects a cubie's current position to its PLL target, up to top-layer alignment.
+// Match physical cubies by sticker colors rather than by a hard-coded PLL name.
+const pllPositions=steps.flatMap(z=>steps.map(x=>[x,1,z])).filter(p=>p[0]||p[2]);
+const cubieSignature=(cube,p)=>cube.filter(s=>key(s.p)===key(p)).map(s=>s.c).sort().join('');
+function pllMoves(c){
+ const solvedCube=solved(),start=apply(solvedCube,c.setup);
+ // PLL names describe relative permutations, excluding a final U-layer alignment (AUF).
+ const expected=c.group==='Edges only'?[0,c.id==='pll-01'||c.id==='pll-02'?3:4]:c.group==='Corners only'?[c.id==='pll-07'?4:3,0]:c.group==='G permutations'?[3,3]:[2,2];
+ const candidates=['','U',"U'",'U2'].map(u=>u?apply(solvedCube,u):solvedCube);
+ const goal=candidates.find(candidate=>{
+  const moved=pllPositions.filter(p=>cubieSignature(candidate,p)!==cubieSignature(start,p));
+  const corners=moved.filter(p=>p[0]!==0&&p[2]!==0).length;
+  return corners===expected[0]&&moved.length-corners===expected[1];
+ })||solvedCube;
+ const targets=new Map(pllPositions.map(p=>[cubieSignature(goal,p),p]));
+ return pllPositions.flatMap(p=>{
+  const to=targets.get(cubieSignature(start,p));
+  return to&&key(to)!==key(p)?[{from:p,to,corner:p[0]!==0&&p[2]!==0}]:[];
+ });
+}
+const pllPoint=p=>[50+p[0]*25,50+p[2]*25];
+function pllArt(c){
+ const grid=[...c.overhead],centers=[7,25,50,75,93],sizes=[6,22,22,22,6];
+ const stickers=grid.map((color,i)=>{
+  if(color==='_')return '';
+  const x=i%5,y=Math.floor(i/5),w=sizes[x],ht=sizes[y];
+  return '<rect x="'+(centers[x]-w/2)+'" y="'+(centers[y]-ht/2)+'" width="'+w+'" height="'+ht+'" rx="1.6" fill="'+colors[color]+'" stroke="#18212f" stroke-opacity=".24" stroke-width=".65"/>';
+ }).join('');
+ const moves=pllMoves(c);
+ const arrows=moves.map(m=>{
+  const [x,y]=pllPoint(m.from),[a,b]=pllPoint(m.to);
+  const distance=Math.hypot(a-x,b-y),dx=(a-x)/distance,dy=(b-y)/distance;
+  const reversed=moves.some(n=>key(n.from)===key(m.to)&&key(n.to)===key(m.from));
+  // Draw reciprocal swaps once with two arrowheads.
+  if(reversed&&key(m.from)>key(m.to))return '';
+  const ink=m.corner?'#69448b':'#17212a',start=[x+dx*5,y+dy*5],end=[a-dx*5,b-dy*5];
+  const head=(p,ux,uy)=>'<path d="M '+p.join(' ')+' L '+(p[0]-ux*6-uy*3.7)+' '+(p[1]-uy*6+ux*3.7)+' L '+(p[0]-ux*6+uy*3.7)+' '+(p[1]-uy*6-ux*3.7)+' Z" fill="'+ink+'" stroke="#fff" stroke-width=".85" stroke-linejoin="round" paint-order="stroke fill"/>';
+  const path='M '+start.join(' ')+' L '+end.join(' ');
+  return '<g><path d="'+path+'" stroke="white" stroke-width="4.4" stroke-linecap="round" fill="none"/><path d="'+path+'" stroke="'+ink+'" stroke-width="2.5" stroke-linecap="round" fill="none"'+(m.corner?' stroke-dasharray="4 2"':'')+'/>'+head(end,dx,dy)+(reversed?head(start,-dx,-dy):'')+'</g>';
+ }).join('');
+ const label=c.name+' piece movement, seen from above with the front at the bottom';
+ return '<svg class="alg-pll-diagram" role="img" aria-label="'+h(label)+'" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><title>'+h(label)+'</title>'+stickers+arrows+'</svg>';
+}
+const pllKey=()=>'<p class="alg-pll-key"><span><b>➝</b> Edge movement</span><span><b class="corner-key">⇢</b> Corner movement</span><span>↔ Swap · Front at bottom</span><span>Final top alignment omitted</span></p>';
+function caseArt(c){return c.type==='F2L'?cubeMini(c.faces):c.type==='PLL'?pllArt(c):overheadView(c)}
 function card(c){
  return '<button type="button" class="alg-card" data-alg-open="'+h(c.id)+'" aria-label="Open '+h(c.type+' '+c.name)+'"><div class="alg-card-art">'+caseArt(c)+'</div><div class="alg-card-name"><span>'+h(c.name)+'</span><span aria-hidden="true">↗</span></div><div class="alg-card-sequences">'+c.algorithms.map(a=>'<code class="alg-inline-sequence">'+h(a)+'</code>').join('<span class="alg-or">or</span>')+'</div></button>'
 }
@@ -647,7 +702,7 @@ function listMarkup(){
 }
 function library(){
  const groupCases=cases.filter(c=>c.type===selected),groups=[...new Set(groupCases.map(c=>c.group))];
- return '<div class="alg-shell alg-reference"><div class="alg-hero"><div><h1>'+selected+' <span>('+groupCases.length+')</span></h1><p>'+h(titles[selected])+' · Full algorithm reference</p></div><div class="alg-hero-intro"><p>'+desc[selected]+' All algorithms are visible below. Select any case to open its interactive cube, setup and move-by-move walkthrough.</p><a href="#notation">Need help with notation? →</a></div></div><div class="alg-jump"><h2>Jump to a case group</h2><div class="alg-jump-grid">'+groups.map(g=>'<button type="button" data-alg-group="'+h(g)+'" class="alg-jump-group" aria-label="Jump to '+h(g)+'">'+caseArt(groupCases.find(c=>c.group===g))+'<span>'+h(g)+'</span></button>').join('')+'</div></div><div class="alg-controls"><div><h2>All '+selected+' cases</h2><p>Choose a diagram to study it in detail.</p></div><label class="alg-search">Find a case<input id="alg-search" type="search" value="'+h(search)+'" placeholder="Case or move notation"></label></div><div id="alg-results">'+listMarkup()+'</div><p class="alg-credit">Move sequences referenced from <a href="'+refs[selected]+'" target="_blank" rel="noopener">Cube Academy '+selected+'</a>. Case diagrams are generated from the moves. Within-group OLL and F2L numbering is this library’s order.</p></div>';
+ return '<div class="alg-shell alg-reference"><div class="alg-hero"><div><h1>'+selected+' <span>('+groupCases.length+')</span></h1><p>'+h(titles[selected])+' · Full algorithm reference</p></div><div class="alg-hero-intro"><p>'+desc[selected]+' All algorithms are visible below. Select any case to open its interactive cube, setup and move-by-move walkthrough.</p><a href="#notation">Need help with notation? →</a></div></div><div class="alg-jump"><h2>Jump to a case group</h2><div class="alg-jump-grid">'+groups.map(g=>'<button type="button" data-alg-group="'+h(g)+'" class="alg-jump-group" aria-label="Jump to '+h(g)+'">'+caseArt(groupCases.find(c=>c.group===g))+'<span>'+h(g)+'</span></button>').join('')+'</div></div><div class="alg-controls"><div><h2>All '+selected+' cases</h2><p>Choose a diagram to study it in detail.</p></div><label class="alg-search">Find a case<input id="alg-search" type="search" value="'+h(search)+'" placeholder="Case or move notation"></label></div>'+(selected==='PLL'?pllKey():'')+'<div id="alg-results">'+listMarkup()+'</div><p class="alg-credit">Move sequences referenced from <a href="'+refs[selected]+'" target="_blank" rel="noopener">Cube Academy '+selected+'</a>. Case diagrams are generated from the moves. Within-group OLL and F2L numbering is this library’s order.</p></div>';
 }
 function getDialog(){
  if(!detailDialog){
@@ -660,7 +715,7 @@ function detail(){
  const c=active,a=c.algorithms[variant],setup=invert(a),tokens=buttons(a),s0=apply(solved(),setup),s=step?apply(s0,tokens.slice(0,step).join(' ')):s0;
  const problem=c.type==='PLL'?'Permutation to solve':c.type==='OLL'?'Orientation to solve':'Pair position to solve';
  const centerInfo='Up '+names[sticker(s0,[0,1,0],[0,1,0])]+' · Front '+names[sticker(s0,[0,0,1],[0,0,1])]+' · Right '+names[sticker(s0,[1,0,0],[1,0,0])];
- getDialog().innerHTML='<header class="alg-dialog-head"><div><p class="alg-kicker">'+h(c.type+' / '+c.group)+'</p><h2>'+h(c.name)+'</h2></div><button class="alg-close" data-alg-close aria-label="Close">×</button></header><div class="alg-dialog-body"><div class="alg-state"><div class="alg-state-head"><strong>'+h(step?'After move '+step:problem)+'</strong><span>'+step+' / '+tokens.length+'</span></div><div class="alg-large-net">'+net(s)+'</div><p class="alg-hold">'+h(centerInfo)+'</p><div class="alg-step-buttons"><button data-alg-step="-1" '+(step===0?'disabled':'')+'>← Back</button><button data-alg-reset>Reset</button><button data-alg-step="1" '+(step===tokens.length?'disabled':'')+'>Next move →</button></div><p class="alg-next-move">'+(step<tokens.length?'Next: <b>'+h(tokens[step])+'</b>':'Sequence complete')+'</p></div><div class="alg-detail-text"><h3>Solution</h3>'+(c.algorithms.length>1?'<div class="alg-choice">'+c.algorithms.map((_,i)=>'<button data-alg-variant="'+i+'" aria-pressed="'+(variant===i)+'">Option '+(i+1)+'</button>').join('')+'</div>':'')+moveHtml(a)+'<button class="alg-copy" data-alg-copy="algorithm">Copy algorithm</button><details><summary>Setup from a solved cube</summary>'+moveHtml(setup)+'<button class="alg-copy" data-alg-copy="setup">Copy setup</button></details><a class="alg-source" href="'+refs[c.type]+'" target="_blank" rel="noopener">Original reference and finger tricks ↗</a><a class="alg-source" href="#notation" data-alg-close>Need help reading turns? Open the turning guide →</a></div></div>';
+ getDialog().innerHTML='<header class="alg-dialog-head"><div><p class="alg-kicker">'+h(c.type+' / '+c.group)+'</p><h2>'+h(c.name)+'</h2></div><button class="alg-close" data-alg-close aria-label="Close">×</button></header><div class="alg-dialog-body"><div class="alg-state"><div class="alg-state-head"><strong>'+h(step?'After move '+step:problem)+'</strong><span>'+step+' / '+tokens.length+'</span></div><div class="alg-large-net">'+net(s)+'</div><p class="alg-hold">'+h(centerInfo)+'</p><div class="alg-step-buttons"><button data-alg-step="-1" '+(step===0?'disabled':'')+'>← Back</button><button data-alg-reset>Reset</button><button data-alg-step="1" '+(step===tokens.length?'disabled':'')+'>Next move →</button></div><p class="alg-next-move">'+(step<tokens.length?'Next: <b>'+h(tokens[step])+'</b>':'Sequence complete')+'</p></div><div class="alg-detail-text">'+(c.type==='PLL'?'<div class="alg-pll-detail"><h3>Piece movement from starting case</h3>'+pllArt(c)+pllKey()+'</div>':'')+'<h3>Solution</h3>'+(c.algorithms.length>1?'<div class="alg-choice">'+c.algorithms.map((_,i)=>'<button data-alg-variant="'+i+'" aria-pressed="'+(variant===i)+'">Option '+(i+1)+'</button>').join('')+'</div>':'')+moveHtml(a)+'<button class="alg-copy" data-alg-copy="algorithm">Copy algorithm</button><details><summary>Setup from a solved cube</summary>'+moveHtml(setup)+'<button class="alg-copy" data-alg-copy="setup">Copy setup</button></details><a class="alg-source" href="'+refs[c.type]+'" target="_blank" rel="noopener">Original reference and finger tricks ↗</a><a class="alg-source" href="#notation" data-alg-close>Need help reading turns? Open the turning guide →</a></div></div>';
 }
 function showDetail(id){getDialog().setAttribute('aria-label','Algorithm details');active=cases.find(c=>c.id===id);if(!active)return;variant=0;step=0;detail();const d=getDialog();if(!d.open)d.showModal()}
 const guideGroups=[
@@ -844,7 +899,7 @@ const paths={right:'M5 12h14m-6-6 6 6-6 6',left:'M19 12H5m6-6-6 6 6 6',next:'m9 
 const icon=(n,size=18)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[n]}"/></svg>`;
 const btn=(a,label,style='',attrs='')=>`<button type="button" data-a="${esc(a)}" class="${style}" ${attrs}>${label}</button>`;
 const mini=(a,i,t)=>btn(a,icon(i,19),'mini',`aria-label="${esc(t)}" title="${esc(t)}"`);
-const tones={R:'#ff5a55',B:'#4a88ff',G:'#22cf8e',Y:'#ffda29',W:'#ffffff',O:'#ff9138',X:'#dfe4ec',Z:'#4b5568'};
+const tones={R:'#c82548',B:'#4a88ff',G:'#22cf8e',Y:'#ffda29',W:'#ffffff',O:'#f28b19',X:'#dfe4ec',Z:'#4b5568'};
 
 // Sticker order: top, front, right. Each face reads left to right, top to bottom, seen from the front-right.
 // tests/curriculum.test.mjs regenerates every entry from the setup on a 54-sticker cube.
