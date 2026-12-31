@@ -502,6 +502,23 @@ body{background:linear-gradient(180deg,#a6a6a6 0,#d5d5d5 240px,#ededed 650px);mi
  .cross-move span{transform:rotate(90deg)}
 }
 
+/* Persistent turning reference; opens without losing the current case or page. */
+.guide-launch{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:9px 14px;border-radius:9px;border:1px solid #245b60;background:#245b60;color:#fff;font-size:14px;font-weight:700;letter-spacing:.01em;white-space:nowrap;cursor:pointer}
+.guide-launch:hover{background:#19464a;border-color:#19464a}
+.guide-launch:focus-visible{outline:3px solid #76b6b6;outline-offset:3px}
+.guide-launch--fixed{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:8;min-height:46px;border-radius:26px;padding:10px 19px;box-shadow:0 4px 18px #18212f45}
+body{padding-bottom:68px}
+body:has(#deck:not([hidden]))>.guide-launch--fixed{display:none}
+#deck>.guide-launch--deck{position:absolute;right:16px;top:16px;z-index:10;box-shadow:0 4px 18px #0005}
+.alg-head-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.modalHead .alg-head-actions{margin-left:8px}
+.guide-dialog{width:min(1020px,96vw);max-height:92dvh}
+.guide-dialog .move-sheet{border:0;border-radius:0;box-shadow:none;min-height:0}
+.guide-dialog .move-sheet .alg-hero{display:none}
+.guide-dialog .alg-dialog-head{align-items:center}
+.guide-dialog .alg-dialog-head h2{margin:0}
+@media(max-width:520px){.guide-launch--fixed{right:10px;bottom:max(10px,env(safe-area-inset-bottom));font-size:13px;padding:9px 14px}.alg-head-actions{gap:4px}.alg-head-actions .guide-launch{padding:7px 9px;font-size:12px;min-height:40px}.guide-dialog .alg-dialog-head h2{font-size:21px}#deck>.guide-launch--deck{top:8px;right:8px;font-size:12px}}
+
 </style>
 </head>
 <body>
@@ -509,11 +526,12 @@ body{background:linear-gradient(180deg,#a6a6a6 0,#d5d5d5 240px,#ededed 650px);mi
 <nav class="subnav" id="subnav" aria-label="Pages"></nav>
 <div id="storage" role="status"></div>
 <main id="main"></main>
+<button type="button" class="guide-launch guide-launch--fixed" data-guide-open aria-haspopup="dialog">↻ Turning guide</button>
 <noscript><p style="max-width:1040px;margin:auto;padding:24px">CQ CFOP Training needs JavaScript to show drills and save your ratings. The course it follows is <a href="https://www.cube.academy/beginner-cfop">Beginner CFOP at Cube Academy</a>.</p></noscript>
 <footer id="foot"></footer>
 <dialog id="modal" aria-labelledby="modalTitle"></dialog>
 <div id="notice" role="status"></div>
-<div id="deck" role="region" aria-label="Study slides" hidden><div id="stage"></div><div id="bar"></div></div>
+<div id="deck" role="region" aria-label="Study slides" hidden><div id="stage"></div><div id="bar"></div><button type="button" class="guide-launch guide-launch--deck" data-guide-open aria-haspopup="dialog">↻ Turning guide</button></div>
 <input hidden type="file" accept=".json,application/json" id="upload" aria-label="Backup file">
 
 <script type="application/json" id="curriculum">
@@ -678,7 +696,7 @@ const buttons=(s)=>s.split(/\s+/).filter(Boolean);
 const moveHtml=s=>'<span class="alg-moves">'+buttons(s).map(t=>'<span>'+h(t)+'</span>').join('')+'</span>';
 const invert=s=>buttons(s).reverse().map(m=>m.endsWith('2')?m:m.endsWith("'")?m.slice(0,-1):m+"'").join(' ');
 let selected='F2L',search='',group='',active=null,variant=0,step=0,guideMove='R',guideSuffix='',copiedTimer;
-let detailDialog;
+let detailDialog,guideDialog,turnDialog;
 function tile(c){return c==='_'?'<span></span>':'<i class="alg-tile" style="--sticker:'+colors[c]+'" title="'+(names[c]||'Not yellow')+'"></i>'}
 function overheadView(c){return '<div class="alg-overhead" role="img" aria-label="'+h(c.type==='OLL'?'Yellow orientation pattern':'Last-layer color pattern')+'">'+[...c.overhead].map(tile).join('')+'</div>'}
 function cubeMini(str){
@@ -806,7 +824,7 @@ function detail(){
  const c=active,a=c.algorithms[variant],setup=invert(a),tokens=buttons(a),s0=apply(solved(),setup),s=step?apply(s0,tokens.slice(0,step).join(' ')):s0;
  const problem=c.type==='PLL'?'Permutation to solve':c.type==='OLL'?'Orientation to solve':'Pair position to solve';
  const centerInfo='Up '+names[sticker(s0,[0,1,0],[0,1,0])]+' · Front '+names[sticker(s0,[0,0,1],[0,0,1])]+' · Right '+names[sticker(s0,[1,0,0],[1,0,0])];
- getDialog().innerHTML='<header class="alg-dialog-head"><div><p class="alg-kicker">'+h(c.type+' / '+c.group)+'</p><h2>'+h(c.name)+'</h2></div><button class="alg-close" data-alg-close aria-label="Close">×</button></header><div class="alg-dialog-body"><div class="alg-state"><div class="alg-state-head"><strong>'+h(step?'After move '+step:problem)+'</strong><span>'+step+' / '+tokens.length+'</span></div><div class="alg-large-net">'+net(s)+'</div><p class="alg-hold">'+h(centerInfo)+'</p><div class="alg-step-buttons"><button data-alg-step="-1" '+(step===0?'disabled':'')+'>← Back</button><button data-alg-reset>Reset</button><button data-alg-step="1" '+(step===tokens.length?'disabled':'')+'>Next move →</button></div><p class="alg-next-move">'+(step<tokens.length?'Next: <b>'+h(tokens[step])+'</b>':'Sequence complete')+'</p></div><div class="alg-detail-text">'+(c.type==='PLL'?'<div class="alg-pll-detail"><h3>Piece movement from starting case</h3>'+pllArt(c)+pllKey()+'</div>':'')+'<h3>Solution</h3>'+(c.algorithms.length>1?'<div class="alg-choice">'+c.algorithms.map((_,i)=>'<button data-alg-variant="'+i+'" aria-pressed="'+(variant===i)+'">Option '+(i+1)+'</button>').join('')+'</div>':'')+moveHtml(a)+'<button class="alg-copy" data-alg-copy="algorithm">Copy algorithm</button><details><summary>Setup from a solved cube</summary>'+moveHtml(setup)+'<button class="alg-copy" data-alg-copy="setup">Copy setup</button></details><a class="alg-source" href="'+refs[c.type]+'" target="_blank" rel="noopener">Original reference and finger tricks ↗</a><a class="alg-source" href="#notation" data-alg-close>Need help reading turns? Open the turning guide →</a></div></div>';
+ getDialog().innerHTML='<header class="alg-dialog-head"><div><p class="alg-kicker">'+h(c.type+' / '+c.group)+'</p><h2>'+h(c.name)+'</h2></div><div class="alg-head-actions"><button type="button" class="guide-launch" data-guide-open aria-haspopup="dialog">↻ Turning guide</button><button class="alg-close" data-alg-close aria-label="Close">×</button></div></header><div class="alg-dialog-body"><div class="alg-state"><div class="alg-state-head"><strong>'+h(step?'After move '+step:problem)+'</strong><span>'+step+' / '+tokens.length+'</span></div><div class="alg-large-net">'+net(s)+'</div><p class="alg-hold">'+h(centerInfo)+'</p><div class="alg-step-buttons"><button data-alg-step="-1" '+(step===0?'disabled':'')+'>← Back</button><button data-alg-reset>Reset</button><button data-alg-step="1" '+(step===tokens.length?'disabled':'')+'>Next move →</button></div><p class="alg-next-move">'+(step<tokens.length?'Next: <b>'+h(tokens[step])+'</b>':'Sequence complete')+'</p></div><div class="alg-detail-text">'+(c.type==='PLL'?'<div class="alg-pll-detail"><h3>Piece movement from starting case</h3>'+pllArt(c)+pllKey()+'</div>':'')+'<h3>Solution</h3>'+(c.algorithms.length>1?'<div class="alg-choice">'+c.algorithms.map((_,i)=>'<button data-alg-variant="'+i+'" aria-pressed="'+(variant===i)+'">Option '+(i+1)+'</button>').join('')+'</div>':'')+moveHtml(a)+'<button class="alg-copy" data-alg-copy="algorithm">Copy algorithm</button><details><summary>Setup from a solved cube</summary>'+moveHtml(setup)+'<button class="alg-copy" data-alg-copy="setup">Copy setup</button></details><a class="alg-source" href="'+refs[c.type]+'" target="_blank" rel="noopener">Original reference and finger tricks ↗</a><button type="button" class="guide-launch" data-guide-open aria-haspopup="dialog">↻ Open turning guide</button></div></div>';
 }
 function showDetail(id){getDialog().setAttribute('aria-label','Algorithm details');active=cases.find(c=>c.id===id);if(!active)return;variant=0;step=0;detail();const d=getDialog();if(!d.open)d.showModal()}
 const guideGroups=[
@@ -888,23 +906,41 @@ function chartCard(m,suffix){
 function turnPanel(){
  const m=guideAll.find(row=>row[0]===guideMove),t=guideMove+guideSuffix,c=apply(solved(),t);
  const label=guideSuffix==='2'?'Repeat the standard quarter-turn twice.':turnVisual[guideMove][guideSuffix==="'"?4:3];
- return '<header class="alg-dialog-head"><div><p class="alg-kicker">TURN NOTATION</p><h2>'+h(t)+' · '+h(m[1])+'</h2></div><button class="alg-close" data-alg-close aria-label="Close">×</button></header><div class="alg-dialog-body" style="display:block"><div class="turn-dialog-preview"><div class="turn-figure">'+turnDiagram(guideMove,guideSuffix)+'<strong>'+h(t)+'</strong></div><div class="turn-description"><h3>'+h(label)+'</h3><p>'+h(m[2])+'</p><div class="alg-choice"><button data-turn-suffix="" aria-pressed="'+(guideSuffix==='')+'">'+h(guideMove)+' · Standard</button><button data-turn-suffix="prime" aria-pressed="'+(guideSuffix==="'")+'">'+h(guideMove+"'")+' · Inverse</button><button data-turn-suffix="2" aria-pressed="'+(guideSuffix==='2')+'">'+h(guideMove+'2')+' · 180°</button></div><p>Highlighted stickers show exactly which layer(s) move. The arrow shows the direction from the fixed viewing angle.</p></div></div><details class="turn-detail-net"><summary>See before and after sticker positions</summary><div class="alg-turn-example"><div><strong>Before</strong>'+net(solved())+'</div><span class="alg-turn-arrow" aria-hidden="true">→</span><div><strong>After '+h(t)+'</strong>'+net(c)+'</div></div></details></div>';
+ return '<header class="alg-dialog-head"><div><p class="alg-kicker">TURN NOTATION</p><h2>'+h(t)+' · '+h(m[1])+'</h2></div><button class="alg-close" data-turn-close aria-label="Close turn details">×</button></header><div class="alg-dialog-body" style="display:block"><div class="turn-dialog-preview"><div class="turn-figure">'+turnDiagram(guideMove,guideSuffix)+'<strong>'+h(t)+'</strong></div><div class="turn-description"><h3>'+h(label)+'</h3><p>'+h(m[2])+'</p><div class="alg-choice"><button data-turn-suffix="" aria-pressed="'+(guideSuffix==='')+'">'+h(guideMove)+' · Standard</button><button data-turn-suffix="prime" aria-pressed="'+(guideSuffix==="'")+'">'+h(guideMove+"'")+' · Inverse</button><button data-turn-suffix="2" aria-pressed="'+(guideSuffix==='2')+'">'+h(guideMove+'2')+' · 180°</button></div><p>Highlighted stickers show exactly which layer(s) move. The arrow shows the direction from the fixed viewing angle.</p></div></div><details class="turn-detail-net"><summary>See before and after sticker positions</summary><div class="alg-turn-example"><div><strong>Before</strong>'+net(solved())+'</div><span class="alg-turn-arrow" aria-hidden="true">→</span><div><strong>After '+h(t)+'</strong>'+net(c)+'</div></div></details></div>';
 }
-function notation(){
+function notation(overlay=false){
  const order=['F','B','R','L','U','D'];
  const description=['Turn one outer layer. The prime version reverses the arrow.','Turn only the middle layer. M follows L, E follows D, and S follows F.','Lowercase letters move two adjacent layers together (r = Rw, etc.).','Rotate the whole cube as you hold it, not just one face.'];
  return '<div class="alg-shell move-sheet"><div class="alg-hero"><div><h1>Turning guide</h1><p>Read the direction of every move at a glance. Tap a diagram for a larger view and its half-turn.</p></div></div><div class="turn-primer"><span><b>R</b> Standard 90°</span><span><b>R′</b> Inverse 90°</span><span><b>R2</b> 180° either way</span></div><p class="turn-legend"><span><i></i> Moving layer</span><span><i class="faded"></i> Stationary layers</span><span>Hold yellow up, green front, orange right.</span></p>'+guideGroups.map(([g,raw],i)=>{
   const rows=i===0?order.map(v=>raw.find(r=>r[0]===v)):i===2?order.map(v=>raw.find(r=>r[0]===v.toLowerCase())):raw;
   return '<section class="turn-section"><h2>'+h(g)+'</h2><p>'+h(description[i])+'</p><div class="turn-charts">'+rows.map(([m,n])=>'<div class="turn-pair">'+chartCard(m,'')+chartCard(m,"'")+'<p class="turn-pair-name">'+h(n)+'</p></div>').join('')+'</div></section>';
- }).join('')+'<p class="alg-credit">Clockwise is judged looking directly at the named face; the arrows above show the motion from the pictured viewing angle. Additional notation: <a href="https://www.cube.academy/cube-notation" target="_blank" rel="noopener">Cube Academy</a>.</p><a class="alg-source" href="#f2l">Return to algorithms →</a></div>';
+ }).join('')+'<p class="alg-credit">Clockwise is judged looking directly at the named face; the arrows above show the motion from the pictured viewing angle. Additional notation: <a href="https://www.cube.academy/cube-notation" target="_blank" rel="noopener">Cube Academy</a>.</p>'+(overlay?'':'<a class="alg-source" href="#f2l">Return to algorithms →</a>')+'</div>';
 }
-function refreshTurn(){const d=getDialog();d.setAttribute('aria-label','Turn notation');d.innerHTML=turnPanel();if(!d.open)d.showModal()}
+function makeReferenceDialog(label,extra=''){
+ const d=document.createElement('dialog');d.className='alg-dialog '+extra;d.setAttribute('aria-label',label);document.body.append(d);
+ d.addEventListener('click',e=>{if(e.target===d)d.close()});
+ return d;
+}
+function openGuide(){
+ if(!guideDialog)guideDialog=makeReferenceDialog('Turning guide','guide-dialog');
+ if(guideDialog.open)return;
+ guideDialog.innerHTML='<header class="alg-dialog-head"><div><h2>Turning guide</h2><p>Tap any move for a closer view.</p></div><button class="alg-close" data-guide-close aria-label="Close turning guide">×</button></header>'+notation(true);
+ guideDialog.showModal();guideDialog.scrollTop=0;
+}
+function refreshTurn(){
+ if(!turnDialog)turnDialog=makeReferenceDialog('Turn notation');
+ turnDialog.innerHTML=turnPanel();
+ if(!turnDialog.open)turnDialog.showModal();
+}
 document.addEventListener('input',e=>{if(e.target.id==='alg-search'){search=e.target.value;$('#alg-results').innerHTML=listMarkup()}});
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button,a');if(!b)return;
  if('algType' in b.dataset){location.hash=b.dataset.algType.toLowerCase();return}
  if('algGroup' in b.dataset){if(search){search='';$('#alg-search').value='';$('#alg-results').innerHTML=listMarkup()}document.getElementById(groupId(b.dataset.algGroup))?.scrollIntoView({block:'start',behavior:'smooth'});return}
  if('algOpen' in b.dataset){showDetail(b.dataset.algOpen);return}
+ if('guideOpen' in b.dataset){e.preventDefault?.();openGuide();return}
+ if('guideClose' in b.dataset){guideDialog?.close();return}
+ if('turnClose' in b.dataset){turnDialog?.close();return}
  if('algClose' in b.dataset){getDialog().close();return}
  if('algStep' in b.dataset){step=Math.max(0,Math.min(buttons(active.algorithms[variant]).length,step+Number(b.dataset.algStep)));detail();return}
  if('algReset' in b.dataset){step=0;detail();return}
@@ -913,7 +949,7 @@ document.addEventListener('click',async e=>{
  if('turn' in b.dataset){guideMove=b.dataset.turn;guideSuffix=b.dataset.suffix==='prime'?"'":b.dataset.suffix;refreshTurn();return}
  if('turnSuffix' in b.dataset){guideSuffix=b.dataset.turnSuffix==='prime'?"'":b.dataset.turnSuffix;refreshTurn();return}
 });
-window.CubeLibrary={render(page){if(page==='cross')return crossGuide();if(page==='notation')return notation();const next=['f2l','oll','pll'].includes(page)?page.toUpperCase():selected;if(next!==selected){search='';selected=next}return library()}};
+window.CubeLibrary={referenceOpen(){return !!(guideDialog?.open||turnDialog?.open)},render(page){if(page==='cross')return crossGuide();if(page==='notation')return notation();const next=['f2l','oll','pll'].includes(page)?page.toUpperCase():selected;if(next!==selected){search='';selected=next}return library()}};
 })();
 
 </script>
@@ -1189,7 +1225,7 @@ function popup(title,body,kind='',focus='#modalTitle'){
  const key=modal.open&&kind==='editor'?focusKey(document.activeElement):'';
  if(!modal.open)opener=focusKey(document.activeElement);
  modal.className=kind;
- modal.innerHTML=`<div class="modalHead"><h2 id="modalTitle" tabindex="-1">${esc(title)}</h2>${mini('close','x','Close')}</div><div class="modalContent">${body}</div>`;
+ modal.innerHTML=`<div class="modalHead"><h2 id="modalTitle" tabindex="-1">${esc(title)}</h2><div class="alg-head-actions"><button type="button" class="guide-launch" data-guide-open aria-haspopup="dialog">↻ Turning guide</button>${mini('close','x','Close')}</div></div><div class="modalContent">${body}</div>`;
  if(!modal.open)modal.showModal();
  modal.scrollTop=0;
  if(!refocus(key,modal))modal.querySelector(focus).focus()
@@ -1359,7 +1395,7 @@ modal.addEventListener('drop',e=>{if(moving===null)return;e.preventDefault();con
 modal.addEventListener('dragend',()=>moving=null);
 addEventListener('resize',fit);document.addEventListener('fullscreenchange',fit);
 document.addEventListener('keydown',e=>{
- if(deck.hidden||modal.open||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(deck.hidden||modal.open||CubeLibrary.referenceOpen()||e.ctrlKey||e.metaKey||e.altKey)return;
  const k=e.key.toLowerCase();
  if(e.target.id==='jump'){if(k==='enter'){const n=+e.target.value-1;e.preventDefault();refocus('#bar .closeDeck');showSlide(n)}if(k!=='escape')return}
  const fn={arrowright:()=>showSlide(pos+1),arrowdown:()=>showSlide(pos+1),pagedown:()=>showSlide(pos+1),' ':()=>showSlide(pos+1),arrowleft:()=>showSlide(pos-1),arrowup:()=>showSlide(pos-1),pageup:()=>showSlide(pos-1),backspace:()=>showSlide(pos-1),home:()=>showSlide(0),end:()=>showSlide(visible(prefs).length-1),f:fullscreen,e:editDeck,'?':help,escape:exitDeck}[k];
